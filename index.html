@@ -87,30 +87,8 @@ body{font-family:'Schibsted Grotesk',sans-serif;background:var(--cream);color:va
 .pane{display:none}.pane.show{display:block}
 /* calendar */
 .calbar{display:flex;align-items:center;gap:14px;justify-content:center;margin:14px 0 10px}
-.calmon{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;color:var(--green)}
-.calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
-.calhead div{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;text-transform:uppercase;color:var(--text3);text-align:center;font-weight:600}
-.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.calcell{min-height:78px;border:1px solid var(--cream2);border-radius:8px;background:var(--white);padding:5px 5px 3px}
-.calcell.empty{background:transparent;border:none}
-.calcell.today{border-color:var(--gold);background:var(--gold-bg)}
-.calnum{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px}
-.calitem{font-size:9.5px;line-height:1.25;background:var(--green-bg);color:var(--green4);border-radius:4px;padding:2px 4px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default}
-.calitem.done{background:var(--cream2);color:var(--text3);text-decoration:line-through}
-@media(max-width:640px){.calcell{min-height:56px}.calitem{font-size:8.5px}}
 /* Timeline start–end agenda */
 .agtl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
-.agtl-days{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:end;font-size:9px;color:var(--text3)}
-.agtl-scale{position:relative;height:14px}
-.agtl-scale span{position:absolute;transform:translateX(-50%);font-family:'IBM Plex Mono',ui-monospace,monospace}
-.agtl-row{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center}
-.agtl-name{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.agtl-name small{display:block;font-weight:400;color:var(--text3);font-size:10px}
-.agtl-track{position:relative;height:24px;background:var(--cream);border:1px solid var(--cream2);border-radius:6px;overflow:hidden}
-.agtl-grid{position:absolute;top:0;bottom:0;border-left:1px solid var(--cream2)}
-.agtl-bar{position:absolute;top:3px;height:18px;border-radius:5px;background:var(--green4);color:#fff;font-size:9.5px;line-height:18px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.15)}
-.agtl-bar.prog{background:var(--amber)}.agtl-bar.plan{background:var(--blue)}.agtl-bar.done{background:var(--green4);opacity:.55}
-.agtl-empty{font-size:12px;color:var(--text3);padding:16px;text-align:center}
 /* Agenda List editable — muat penuh tanpa geser */
 .agedit table{width:100%;font-size:12px;table-layout:fixed}
 .agedit th,.agedit td{padding:6px 7px;vertical-align:middle;white-space:normal;word-break:break-word;overflow-wrap:anywhere;line-height:1.35}
@@ -185,6 +163,29 @@ body{font-family:'Schibsted Grotesk',sans-serif;background:var(--cream);color:va
 .prow input.rp{text-align:right}
 .prow .del{background:none;border:0;color:var(--text3);cursor:pointer;font-size:15px;padding:0}
 .prow .del:hover{color:var(--red)}
+/* Baris isian "Agenda baru": serapat baris spreadsheet, tanpa kotak per baris. */
+.nbrow{display:grid;grid-template-columns:1fr 124px 96px 24px;gap:6px;align-items:center;
+  padding:2px 0;border-top:1px solid var(--cream)}
+.nbrow:first-child{border-top:0}
+.nbrow input{border:0;background:none;font-family:inherit;font-size:13.5px;color:var(--text);
+  padding:6px 6px;border-radius:6px;width:100%}
+.nbrow .pd,.nbrow .pn{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;
+  font-variant-numeric:tabular-nums;color:var(--text2)}
+.nbrow .pn{text-align:right}
+.nbrow input:focus{outline:2px solid var(--gold);background:var(--white)}
+.nbrow input::placeholder{color:var(--text3)}
+.nbrow .del{background:none;border:0;color:var(--text3);cursor:pointer;font-size:16px;
+  line-height:1;padding:2px;border-radius:5px}
+.nbrow .del:hover{background:var(--cream2);color:var(--red)}
+#nbRows{border:1px solid var(--cream2);border-radius:8px;padding:2px 8px;background:var(--white)}
+@media(max-width:560px){
+  .nbrow{grid-template-columns:1fr 1fr 24px;row-gap:0}
+  .nbrow .ps{grid-column:1 / 3;grid-row:1}
+  .nbrow .del{grid-column:3;grid-row:1}
+  .nbrow .pd{grid-column:1;grid-row:2}
+  .nbrow .pn{grid-column:2;grid-row:2}
+  .nbrow input{font-size:16px}
+}
 /* Status subtask: dipilih sendiri, tidak lagi diturunkan dari mana pun. */
 .prow select.pst.oto{background:var(--green-bg);border-style:dashed;color:var(--text2)}
 .kabar{margin:0 0 12px;border-radius:10px;border:1px solid var(--cream2);overflow:hidden}
@@ -376,6 +377,91 @@ span.rpbaca{display:inline;margin-top:0}
 /* Blok sentuh sengaja diletakkan paling akhir: beberapa aturan dasar
    (.tab, .btn, .toolbar select, input.pc) muncul belakangan dan akan
    menimpanya kalau blok ini ditaruh di atas. */
+/* ── Tiga arah tampilan agenda ─────────────────────────────── */
+.ag3{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9.5px;font-weight:500;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--gold);background:var(--gold-bg);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.ag3.nihil{color:var(--text3);background:var(--cream2)}
+.agpic{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--text2);white-space:nowrap}
+.agpic i{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:8.5px;font-weight:700;color:#fff}
+.agnum{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.agtgl{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;color:var(--text2);white-space:nowrap}
+.agtgl.lewat{color:var(--red);font-weight:500}
+.agtgl.kelar{color:var(--green4)}
+
+/* A — lembar kerja */
+.lbr{background:var(--white);border:1px solid var(--cream2);border-radius:8px;margin-bottom:9px}
+.lbr .kep{display:flex;align-items:center;gap:9px;padding:9px 11px;flex-wrap:wrap}
+.lbr .jd{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:15.5px;flex:1;min-width:150px}
+.lbr .mtr{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11.5px;color:var(--text2)}
+.lbr .mtr b{color:var(--text);font-weight:500}
+.lbr .mtr.lebih b{color:var(--red)}
+.lbr .bar{width:40px;height:3px;border-radius:2px;background:var(--cream2);overflow:hidden;display:inline-block;vertical-align:middle}
+.lbr .bar i{display:block;height:100%;background:var(--green4)}
+.lbr .brs{display:grid;grid-template-columns:16px 1fr 98px 86px;gap:8px;align-items:center;
+  padding:4px 11px 4px 0;border-top:1px solid var(--cream);position:relative}
+.lbr .brs::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+.lbr .brs.kelar::before{background:var(--green4)}
+.lbr .brs.telat::before{background:var(--red)}
+.lbr .brs:hover{background:var(--cream)}
+.lbr .tik{width:14px;height:14px;margin-left:11px;border:1.5px solid var(--cream2);border-radius:4px;
+  background:var(--white);display:grid;place-items:center;font-size:9px;color:transparent}
+.lbr .brs.kelar .tik{background:var(--green4);border-color:var(--green4);color:#fff}
+.lbr .brs.kelar .nm2{color:var(--text3);text-decoration:line-through}
+.lbr .nm2{font-size:13.5px}
+.lbr .agnum{font-size:12px;text-align:right;color:var(--text2)}
+.lbr .kaki{padding:6px 11px 8px 14px;border-top:1px solid var(--cream);font-size:11.5px;color:var(--text3)}
+.lbr .kaki span{margin-right:12px}
+
+/* B — linimasa */
+.lin{background:var(--white);border:1px solid var(--cream2);border-radius:8px;overflow-x:auto}
+.sub2{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* C — kartu detail */
+.k3{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:11px}
+@media(max-width:560px){
+  .lbr .brs{grid-template-columns:16px 1fr 1fr;row-gap:0}
+  .lbr .brs .nm2{grid-column:2 / 4;grid-row:1}
+  .lbr .brs .agtgl{grid-column:2;grid-row:2}
+  .lbr .brs .agnum{grid-column:3;grid-row:2}
+}
+/* ── Garis Waktu Hidup ───────────────────────────────────────── */
+.horring{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 11px;
+  font-size:12.5px;color:var(--text2)}
+.horring b{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px}
+.horring b.telat{color:var(--red)} .horring b.aman{color:var(--green4)}
+.horring span{color:var(--text3)}
+.horkisi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
+.horkol{min-width:0}
+.horh{display:flex;align-items:baseline;gap:6px;padding:0 2px 6px;margin-bottom:7px;
+  border-bottom:2px solid var(--cream2)}
+.horh b{font-family:'Bricolage Grotesque',sans-serif;font-size:13px;font-weight:600;flex:1}
+.horh span{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:var(--text3)}
+.horkol.lewat .horh{border-bottom-color:var(--red)}
+.horkol.lewat .horh b{color:var(--red)}
+.horkol.kini .horh{border-bottom-color:var(--gold)}
+.horkol.kini .horh b{color:var(--gold)}
+.horc{background:var(--white);border:1px solid var(--cream2);border-radius:8px;
+  padding:8px 9px;margin-bottom:6px;cursor:pointer}
+.horc:hover{border-color:var(--gold)}
+.horc.telat{border-color:var(--red);background:var(--red-bg)}
+.horc .t{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:2px}
+.horc .asal{font-size:11px;color:var(--text3);line-height:1.3;margin-bottom:5px}
+.horc .r{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.horc .agpic{margin-top:1px}
+.horkos{font-size:11.5px;color:var(--text3);padding:9px 2px;text-align:center;
+  border:1px dashed var(--cream2);border-radius:8px}
+.hortt{margin-top:14px;background:var(--amber-bg);border:1px solid var(--amber);
+  border-radius:9px;padding:11px 13px}
+.hortt .l{font-weight:700;font-size:13px;color:var(--amber);margin-bottom:3px}
+.horttr{display:flex;gap:9px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(138,100,16,.18);
+  font-size:12.5px;cursor:pointer}
+.horttr:hover .nm{text-decoration:underline}
+.horttr .nm{flex:1} .horttr .wk{font-size:11px;color:var(--text2)}
+@media(max-width:900px){.horkisi{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.horkisi{grid-template-columns:1fr}
+  .horkol.nanti,.horkol.dua{display:none}
+  .horkisi::after{content:"Kolom \201C2 minggu\201D dan \201CNanti\201D disembunyikan di layar sempit.";
+    font-size:11px;color:var(--text3)}}
 @media (pointer: coarse){
   .prow .g1{ grid-template-columns:26px 152px 110px 1fr 30px; }
   .prow .g1 .grip{ font-size:17px; min-height:40px; }
@@ -776,7 +862,7 @@ $('logoutBtn').onclick = ()=>{
   agendaLoaded = mktLoaded = finLoaded = false; finPw = '';
   papanData = null; papanSig = null; papanOpen = null;   // jangan bawa papan brand lama
   papanUsulBaru = {};
-  brandAgenda = brandFin = brandMkt = null; calYear = undefined;
+  brandAgenda = brandFin = brandMkt = null;
   switchPane('inquiry');
 };
 
@@ -1637,7 +1723,7 @@ let agendaLoaded=false, mktLoaded=false, finLoaded=false, finPw='';
 let brandAgenda=null, brandFin=null, brandMkt=null;
 const EN2ID_MON={January:"Januari",February:"Februari",March:"Maret",April:"April",May:"Mei",June:"Juni",July:"Juli",August:"Agustus",September:"September",October:"Oktober",November:"November",December:"Desember"};
 function normMktMonths(o){ if(o&&Array.isArray(o.rows)) o.rows.forEach(r=>{ if(r&&EN2ID_MON[r.month]) r.month=EN2ID_MON[r.month]; }); return o; }
-let agendaViewMode='papan', calYear, calMonth, agTlScope='month';
+let agendaViewMode='horison';
 const AG_MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 // ── Muat ulang tanpa reload halaman ──────────────────────────
@@ -1874,32 +1960,228 @@ function renderBrandAgenda(){
       <div class="kpi"><h3>○ Belum mulai</h3><div class="v num">${s.belum||0}</div></div>
     </div>
     <div class="tabs" style="margin-top:16px">
-      <button class="tab ${agendaViewMode==='calendar'?'active':''}" id="agViewCal">📅 Kalender</button>
+      <button class="tab ${agendaViewMode==='horison'?'active':''}" id="agV0">⏱ Garis Waktu</button>
+      <button class="tab ${agendaViewMode==='lembar'?'active':''}" id="agV1">📑 Lembar</button>
       <button class="tab ${agendaViewMode==='papan'?'active':''}" id="agViewPapan">🗂 Papan</button>
-      <button class="tab ${agendaViewMode==='timeline'?'active':''}" id="agViewTl">📊 Timeline</button>
     </div>`;
   let body;
-  if(agendaViewMode==='timeline'){ body=renderAgendaTimeline(det); }
+  if(agendaViewMode==='lembar'){ body=renderAgenda3Lembar(); }
   else if(agendaViewMode==='papan'){ body=renderAgendaPapan(det); }
-  else { body=renderAgendaCalendar(det); }
+  else { body=renderAgendaHorison(); }
   box.innerHTML=head+body;
   kabarWire(box); riwWire();
   if(agendaViewMode==='papan') wireAgendaPapan();
-  $('agViewCal').onclick=()=>{agendaViewMode='calendar';renderBrandAgenda();};
-  $('agViewTl').onclick=()=>{agendaViewMode='timeline';renderBrandAgenda();};
+  else if(agendaViewMode==='horison') wireAgendaHorison();
+  $('agV0').onclick=()=>{agendaViewMode='horison';renderBrandAgenda();};
+  $('agV1').onclick=()=>{agendaViewMode='lembar';renderBrandAgenda();};
   $('agViewPapan').onclick=()=>{agendaViewMode='papan';renderBrandAgenda();};
-  if(agendaViewMode==='calendar'||agendaViewMode==='timeline'){
-    const p=$('calPrev'), n=$('calNext');
-    if(p) p.onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderBrandAgenda();};
-    if(n) n.onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderBrandAgenda();};
-  }
-  if(agendaViewMode==='timeline'){
-    if($('agScMonth')) $('agScMonth').onclick=()=>{agTlScope='month';renderBrandAgenda();};
-    if($('agScYear'))  $('agScYear').onclick =()=>{agTlScope='year'; renderBrandAgenda();};
-    if($('agYrPrev'))  $('agYrPrev').onclick =()=>{calYear--;renderBrandAgenda();};
-    if($('agYrNext'))  $('agYrNext').onclick =()=>{calYear++;renderBrandAgenda();};
-  }
 }
+/* ═══ Garis Waktu Hidup ═══════════════════════════════════════
+   Agenda dikelompokkan bukan per bulan kalender, tapi per jarak dari
+   hari ini. Alasannya: orang tidak bertanya "Desember apa", orang
+   bertanya "minggu ini apa". Kolom "Lewat" sengaja selalu paling kiri
+   dan tidak bisa disembunyikan.                                      */
+const HOR_KOLOM = [
+  {kode:'lewat', judul:'Lewat',       dari:-99999, sampai:-1},
+  {kode:'kini',  judul:'Minggu ini',  dari:0,      sampai:7},
+  {kode:'dua',   judul:'2 minggu',    dari:8,      sampai:21},
+  {kode:'nanti', judul:'Nanti',       dari:22,     sampai:99999}
+];
+function horHari0(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+function horSelisih(iso){
+  const t=ag3Tgl(iso); if(!t) return null;
+  return Math.round((t-horHari0())/86400000);
+}
+function horNamaHari(iso){
+  const t=ag3Tgl(iso); if(!t) return '';
+  const n=horSelisih(iso);
+  if(n===0) return 'hari ini';
+  if(n===1) return 'besok';
+  if(n<0)   return 'telat '+(-n)+' hari';
+  if(n<=7)  return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][t.getDay()]+' '+ag3TglPendek(t);
+  return ag3TglPendek(t);
+}
+// Satu baris per subtask yang masih hidup, bukan per kartu — karena yang
+// punya tanggal memang subtasknya, dan satu kartu bisa jatuh di dua kolom.
+function horData(){
+  const keluar=[];
+  ((brandAgenda&&brandAgenda.kartu)||[]).forEach(function(k){
+    (k.subs||[]).forEach(function(s){
+      const st=String(s.status||'');
+      if(st==='Selesai'||st==='Batal') return;
+      const n=horSelisih(s.deadline);
+      if(n===null) return;                 // tanpa tanggal: ditampung terpisah
+      keluar.push({ idKartu:String(k.id||''), kartu:String(k.judul||''),
+        kat:String(k.kategori||''), pic:String(k.pic||''),
+        sub:String(s.judul||''), tgl:String(s.deadline||''), selisih:n,
+        nom:Number(s.nominal)||0, st:st });
+    });
+  });
+  keluar.sort(function(a,b){ return a.selisih-b.selisih; });
+  return keluar;
+}
+function horTanpaTanggal(){
+  const keluar=[];
+  ((brandAgenda&&brandAgenda.kartu)||[]).forEach(function(k){
+    (k.subs||[]).forEach(function(s){
+      const st=String(s.status||'');
+      if(st==='Selesai'||st==='Batal') return;
+      if(horSelisih(s.deadline)===null)
+        keluar.push({ idKartu:String(k.id||''), kartu:String(k.judul||''),
+          kat:String(k.kategori||''), sub:String(s.judul||'') });
+    });
+  });
+  return keluar;
+}
+function horKartuHtml(x){
+  return '<div class="horc'+(x.selisih<0?' telat':'')+'" data-horc="'+esc(x.idKartu)+'">'
+    +'<div class="t">'+esc(x.sub)+'</div>'
+    +'<div class="asal">'+esc(x.kartu)+'</div>'
+    +'<div class="r">'
+    +(x.kat?('<span class="ag3">'+esc(PAPAN_KAT_PETA[x.kat]||x.kat)+'</span>'):'')
+    +'<span class="agtgl'+(x.selisih<0?' lewat':'')+'">'+esc(horNamaHari(x.tgl))+'</span>'
+    +(x.nom?('<span class="agnum" style="font-size:10px">'+ag3Pendek(x.nom)+'</span>'):'')
+    +'</div>'
+    +(x.pic?ag3Pic(x.pic):'')
+    +'</div>';
+}
+function renderAgendaHorison(){
+  const semua=horData(), kosong=horTanpaTanggal();
+  if(!semua.length && !kosong.length)
+    return '<div class="empty">Belum ada pekerjaan yang terbuka.</div>';
+  const nLewat=semua.filter(x=>x.selisih<0).length;
+  const nKini =semua.filter(x=>x.selisih>=0&&x.selisih<=7).length;
+
+  const ringkas='<div class="horring">'
+    +(nLewat?('<b class="telat">'+nLewat+' lewat tenggat</b>'):'<b class="aman">Tidak ada yang lewat tenggat</b>')
+    +'<span>&middot;</span><span>'+nKini+' jatuh tempo minggu ini</span>'
+    +'<span>&middot;</span><span>'+semua.length+' pekerjaan terbuka</span></div>';
+
+  const kolom=HOR_KOLOM.map(function(h){
+    const isi=semua.filter(x=>x.selisih>=h.dari&&x.selisih<=h.sampai);
+    return '<div class="horkol '+h.kode+'">'
+      +'<div class="horh"><b>'+h.judul+'</b><span>'+isi.length+'</span></div>'
+      +(isi.length?isi.map(horKartuHtml).join('')
+        :'<div class="horkos">'+(h.kode==='lewat'?'bersih':'kosong')+'</div>')
+      +'</div>';
+  }).join('');
+
+  const sisa = kosong.length
+    ? '<div class="hortt"><div class="l">\u26A0 '+kosong.length+' pekerjaan belum punya tanggal</div>'
+      +'<div class="muted" style="font-size:11.5px;margin-bottom:7px">Tanpa tanggal, pekerjaan ini '
+      +'tidak punya tempat di garis waktu dan tidak terhitung di Keuangan per bulan.</div>'
+      +kosong.map(function(x){ return '<div class="horttr" data-horc="'+esc(x.idKartu)+'">'
+        +'<span class="nm">'+esc(x.sub)+'</span>'
+        +'<span class="wk">'+esc(x.kartu)+'</span></div>'; }).join('')
+      +'</div>'
+    : '';
+
+  return ringkas+'<div class="horkisi">'+kolom+'</div>'+sisa;
+}
+function wireAgendaHorison(){
+  // Klik mana pun membuka laci kartunya, supaya tetap bisa disunting.
+  document.querySelectorAll('[data-horc]').forEach(function(el){
+    el.onclick=function(){
+      const id=el.dataset.horc;
+      const i=(papanData||papanBuild()).findIndex(c=>String(c.id)===String(id));
+      if(i<0){ toast('Kartunya tidak ketemu.', true); return; }
+      agendaViewMode='papan'; renderBrandAgenda();
+      setTimeout(function(){ papanOpenCard(i); }, 30);
+    };
+  });
+}
+/* ═══ Tiga arah tampilan agenda ═══════════════════════════════
+   Ketiganya baca sumber yang sama (brandAgenda.kartu) dan hanya membaca —
+   penyuntingan tetap di Papan. Tujuannya membandingkan cara menampilkan,
+   bukan menggandakan logika simpan. */
+const AG3_BL3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function ag3Hari0(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+function ag3Tgl(s){
+  const t=String(s||'').trim(); if(!t) return null;
+  const d=new Date(t.length>10?t:(t+'T00:00:00'));
+  return isNaN(d) ? null : d;
+}
+function ag3TglPendek(d){ return d? (String(d.getDate()).padStart(2,'0')+' '+AG3_BL3[d.getMonth()]) : '—'; }
+function ag3Pendek(n){
+  const v=Math.round(Number(n)||0);
+  if(!v) return '0';
+  if(v>=1e9) return (v/1e9).toFixed(v%1e9?1:0).replace('.',',')+' M';
+  if(v>=1e6) return (v/1e6).toFixed(v%1e6?1:0).replace('.',',')+' jt';
+  if(v>=1e3) return Math.round(v/1e3)+' rb';
+  return String(v);
+}
+function ag3Kelar(st){ return String(st||'')==='Selesai'; }
+function ag3Batal(st){ return String(st||'')==='Batal'; }
+function ag3Lewat(s){ return !ag3Kelar(s.st) && !ag3Batal(s.st) && s.tgl && s.tgl < ag3Hari0(); }
+function ag3Pic(nama){
+  const n=String(nama||'').trim(); if(!n) return '';
+  const w=picWarna(n);
+  return '<span class="agpic"><i style="background:'+w[1]+'">'+esc(n[0].toUpperCase())+'</i>'+esc(n)+'</span>';
+}
+function ag3Jenis(kode){
+  const k=String(kode||'').trim().toUpperCase();
+  return k ? '<span class="ag3">'+esc(PAPAN_KAT_PETA[k]||k)+'</span>'
+           : '<span class="ag3 nihil">tanpa jenis</span>';
+}
+// Satu bentuk data untuk ketiga tampilan.
+function ag3Data(){
+  return ((brandAgenda&&brandAgenda.kartu)||[]).map(k=>{
+    const subs=(k.subs||[]).map(s=>({
+      judul:String(s.judul||''), st:String(s.status||''),
+      nom:Number(s.nominal)||0, tgl:ag3Tgl(s.deadline)
+    }));
+    return {
+      id:String(k.id||''), judul:String(k.judul||''), kat:String(k.kategori||''),
+      pic:String(k.pic||''), note:String(k.catatan||''),
+      bud:Number(k.budget)||0, akt:Number(k.aktual)||0,
+      pro:subs.reduce((a,s)=>a+s.nom,0),
+      kelar:subs.filter(s=>ag3Kelar(s.st)).length,
+      telat:subs.filter(ag3Lewat).length,
+      lamp:papanLampOf(String(k.id||'')).length,
+      ags:ag3Agency(papanAgOf(String(k.id||''))),
+      subs:subs
+    };
+  });
+}
+// papanAgOf memberi {nama:{foto,video,design}}; diringkas jadi "Tenshi 3 foto, 2 video".
+function ag3Agency(peta){
+  return Object.keys(peta||{}).map(function(nm){
+    const v=peta[nm], bag=[];
+    if(v.foto)   bag.push(v.foto+' foto');
+    if(v.video)  bag.push(v.video+' video');
+    if(v.design) bag.push(v.design+' design');
+    return esc(nm)+(bag.length?(' '+bag.join(', ')):'');
+  }).join(' \u00b7 ');
+}
+
+/* ── A: lembar kerja ── */
+function renderAgenda3Lembar(){
+  const d=ag3Data();
+  if(!d.length) return '<div class="empty">Belum ada agenda.</div>';
+  return d.map(a=>{
+    const lebih=a.bud>0 && a.pro>a.bud;
+    const pct=a.subs.length ? Math.round(a.kelar/a.subs.length*100) : 0;
+    return '<section class="lbr"><div class="kep">'
+      +ag3Jenis(a.kat)+'<span class="jd">'+esc(a.judul)+'</span>'+ag3Pic(a.pic)
+      +'<span class="mtr'+(lebih?' lebih':'')+'"><b>'+ag3Pendek(a.pro)+'</b>'
+        +(a.bud?(' / '+ag3Pendek(a.bud)):' · tanpa budget')+'</span>'
+      +'<span class="mtr"><span class="bar"><i style="width:'+pct+'%"></i></span> '+a.kelar+'/'+a.subs.length+'</span>'
+      +'</div>'
+      +a.subs.map(s=>'<div class="brs'+(ag3Kelar(s.st)?' kelar':'')+(ag3Lewat(s)?' telat':'')+'">'
+        +'<span class="tik">\u2713</span>'
+        +'<span class="nm2">'+esc(s.judul)+'</span>'
+        +'<span class="agtgl'+(ag3Lewat(s)?' lewat':(ag3Kelar(s.st)?' kelar':''))+'">'+ag3TglPendek(s.tgl)+'</span>'
+        +'<span class="agnum">'+(s.nom?ag3Pendek(s.nom):'—')+'</span></div>').join('')
+      +'<div class="kaki">'
+      +(a.note?('<span>'+esc(a.note.length>70?a.note.slice(0,70)+'…':a.note)+'</span>'):'')
+      +(a.telat?('<span style="color:var(--red)">'+a.telat+' lewat tenggat</span>'):'')
+      +(a.akt?('<span>aktual '+ag3Pendek(a.akt)+'</span>'):'')
+      +(a.lamp?('<span>'+a.lamp+' lampiran</span>'):'')
+      +(a.ags?('<span>'+a.ags+'</span>'):'')
+      +'</div></section>';
+  }).join('');
+}
+
 /* ═══ Papan — kanban per bulan, mengikuti list board brand ═══ */
 const SENTUH = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || false;
 const PAPAN_MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -2004,6 +2286,18 @@ function papanPicList(){
   // Nama yang baru diketik tapi belum tersimpan tetap ikut tampil sebagai pilihan.
   (papanData||[]).forEach(c=>{ const n=String(c.pic||'').trim(); if(n && dari.indexOf(n)<0) dari.push(n); });
   return dari.sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+}
+// Bulan sekarang hasil hitung dari tanggal subtask paling awal. Dropdownnya
+// tetap berguna sebagai alat geser cepat — memilih bulan lain menggeser
+// seluruh tanggal subtask sebanyak selisihnya, jadi hasilnya tetap konsisten.
+function papanWaktuKet(c){
+  const tgl=(c.rows||[]).map(r=>String(r.dl||'').trim()).filter(t=>/^\d{4}-\d{2}-\d{2}/.test(t)).sort();
+  if(!tgl.length)
+    return '\u26A0 Belum ada subtask bertanggal, jadi bulan ini masih isian lepas. '
+      +'Begitu satu subtask diberi tanggal, bulannya ikut tanggal itu.';
+  const a=ag3TglPendek(ag3Tgl(tgl[0])), b=ag3TglPendek(ag3Tgl(tgl[tgl.length-1]));
+  return '<b>Diturunkan dari subtask paling awal</b> ('+esc(a)+(a===b?'':(' \u2013 '+esc(b)))+'). '
+    +'Memilih bulan lain menggeser semua tanggal subtask sebanyak selisihnya.';
 }
 function papanPicHtml(c){
   const daftar=papanPicList();
@@ -2380,7 +2674,7 @@ function papanDrawHtml(c){
     +'<span class="muted" style="font-size:11.5px">Bulan</span>'
     +'<select id="pMon" style="font-size:13px;'+inp+'">'
     +PAPAN_MON.map(m=>'<option'+(m===c.bulan?' selected':'')+'>'+m+'</option>').join('')+'</select></div>'
-    +'<div class="muted" style="font-size:11px;margin-top:5px">Mengubah bulan menggeser semua tanggal subtask sebanyak selisihnya.</div></div>'
+    +'<div class="muted" style="font-size:11px;margin-top:5px">'+papanWaktuKet(c)+'</div></div>'
     +papanPicHtml(c)
     +'<div class="psec"><div class="l">Budget disepakati</div>'
     +'<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">'
@@ -2785,14 +3079,16 @@ async function papanSimpan(){
 }
 // ── Agenda baru dari hub ─────────────────────────────────────
 // Agenda baru dibuat langsung di hub: satu baris kartu, lalu subtasknya.
-let papanBaruRows=null, papanBaruKat='MKT';
+let papanBaruRows=null, papanBaruKat='MKT', papanBaruPic='', papanBaruBud=0;
 function papanBaruBuka(){
   papanOpen=null;
-  papanBaruRows=[{sub:'',dl:'',nom:0}];
+  papanBaruRows=[{sub:'',dl:'',nom:0},{sub:'',dl:'',nom:0},{sub:'',dl:'',nom:0}];
+  papanBaruPic=''; papanBaruBud=0;
   $('pDrawHost').innerHTML=papanBaruHtml();
   papanBaruWire();
   const f=$('nbNama'); if(f) f.focus();
 }
+const INP_NB='style="width:100%;padding:9px 10px;border:1px solid var(--cream2);border-radius:9px;background:var(--white);color:var(--text);font-size:14px"';
 function papanBaruHtml(){
   const bulanOpt=PAPAN_MON.map(m=>'<option>'+m+'</option>').join('');
   return '<div class="pscrim" data-pclose></div><aside class="pdraw" role="dialog" aria-modal="true">'
@@ -2802,8 +3098,7 @@ function papanBaruHtml(){
     +'<div class="psec"><div class="l">Jenis agenda</div>'
     +'<div class="pchips" id="nbKat">'+PAPAN_KAT.map(k=>'<button type="button" class="pchip'
       +(k.kode===papanBaruKat?' on':'')+'" data-kat="'+k.kode+'">'+esc(k.label)+'</button>').join('')+'</div>'
-    +'<div class="muted" style="font-size:11px;margin-top:5px">Pilihan ini jadi awalan kurung siku di nama kartu, '
-    +'Judulnya sendiri biar bersih — jenisnya tampil sebagai label berwarna.</div></div>'
+    +'</div>'
     +'<div class="psec"><div class="l">Judul agenda</div>'
     +'<input id="nbNama" placeholder="mis. Campaign Imlek" '
     +'style="width:100%;padding:9px 10px;border:1px solid var(--cream2);border-radius:9px;background:var(--white);color:var(--text);font-size:14px">'
@@ -2811,29 +3106,39 @@ function papanBaruHtml(){
     +'<div class="psec"><div class="l">Bulan</div>'
     +'<select id="nbBulan" style="padding:9px 10px;border:1px solid var(--cream2);border-radius:9px;background:var(--white);color:var(--text);font-size:14px">'
     +bulanOpt+'</select>'
-    +'<div class="muted" style="font-size:11px;margin-top:5px">Dipakai untuk mengisi tanggal subtask yang kamu kosongkan. '
-    +'Kolom papannya sendiri tetap mengikuti tanggal subtask paling awal.</div></div>'
+    +'<div class="muted" style="font-size:11px;margin-top:5px">Mengisi tanggal subtask yang kamu kosongkan.</div></div>'
     +'<div class="psec"><div class="l">Subtask<span class="sp"></span>'
+    +'<span class="muted" style="font-size:10.5px">Enter = baris baru</span>'
     +'<button class="pchip" id="nbAdd">+ Baris</button></div>'
     +'<div id="nbRows"></div>'
-    +'<div class="muted" style="font-size:11px;margin-top:7px">Minimal satu subtask dengan nama. Nominal menerima <b>1,5jt</b> atau <b>1.500.000</b>.</div></div>'
-    +'<div class="psec"><div class="l">Yang terjadi setelah disimpan</div>'
-    +'<div class="muted" style="font-size:11.5px;line-height:1.6">Agenda langsung muncul di papan dan ikut terhitung di Keuangan. '
-    +'Judul, jenis, bulan, dan PIC-nya bisa diubah kapan saja lewat laci kartu \u2014 '
-    +'catatan, lampiran, dan agency-nya tetap menempel karena kartunya punya id sendiri.</div></div>'
+    +'<div class="muted" style="font-size:11px;margin-top:6px">Nominal menerima <b>1,5jt</b> atau <b>1.500.000</b>. Baris kosong diabaikan.</div></div>'
+    +'<div class="psec"><div class="l">Penanggung jawab</div>'
+    +'<div class="pchips" id="nbPicBox">'
+    +'<button type="button" class="pchip'+(papanBaruPic?'':' on')+'" data-nbpic="">Belum ditentukan</button>'
+    +papanPicList().map(n=>'<button type="button" class="pchip'+(n===papanBaruPic?' on':'')
+      +'" data-nbpic="'+esc(n)+'">'+esc(n)+'</button>').join('')
+    +'<button type="button" class="pchip" id="nbPicBaru">+ orang baru</button></div></div>'
+    +'<div class="psec"><div class="l">Budget disepakati</div>'
+    +'<input id="nbBud" placeholder="kosongkan kalau belum ada" '+INP_NB+'>'
+    +'<div class="muted" style="font-size:11px;margin-top:5px">Jumlah subtask di atas jadi proyeksinya; '
+    +'selisih keduanya yang terbaca di Keuangan.</div></div>'
+    +'<div class="psec"><div class="l">Catatan</div>'
+    +'<textarea id="nbNote" rows="3" placeholder="Konteks yang perlu diingat tim\u2026" '
+    +INP_NB.replace("font-size:14px","font-size:13.5px;resize:vertical;font-family:inherit")+'></textarea></div>'
+    +'<div class="muted" style="font-size:11px;margin-top:-4px">Lampiran dan agency menyusul di laci kartu '
+    +'setelah agenda dibuat \u2014 keduanya menempel pada id kartu.</div>'
     +'</div>'
     +'<div class="f"><button class="btn" data-pclose>Batal</button><span style="flex:1"></span>'
     +'<button class="btn btn-gold" id="nbSimpan">Buat agenda</button></div></aside>';
 }
 function papanBaruRowsHtml(){
   return papanBaruRows.map(function(r,i){
-    return '<div class="prow" data-nbr="'+i+'"><div class="g1">'
-      +'<input class="ps" value="'+esc(r.sub)+'" placeholder="Nama subtask">'
-      +'<input class="pd" type="date" value="'+esc(r.dl)+'">'
-      +'<input class="pn rp" value="'+(Number(r.nom)>0?fmtNum(r.nom):'')+'" placeholder="0">'
-      +'<select class="pst" disabled><option>'+PAPAN_ST[0]+'</option></select>'
-      +'<button class="del" data-nbdel="'+i+'" title="Hapus baris">&times;</button>'
-      +'</div></div>';
+    return '<div class="nbrow" data-nbr="'+i+'">'
+      +'<input class="ps" value="'+esc(r.sub)+'" placeholder="Nama subtask\u2026" aria-label="Nama subtask">'
+      +'<input class="pd" type="date" value="'+esc(r.dl)+'" aria-label="Tanggal">'
+      +'<input class="pn" value="'+(Number(r.nom)>0?fmtNum(r.nom):'')+'" placeholder="\u2014" aria-label="Nominal">'
+      +'<button class="del" data-nbdel="'+i+'" title="Hapus baris" aria-label="Hapus baris">&times;</button>'
+      +'</div>';
   }).join('');
 }
 function papanBaruGambarRows(){
@@ -2841,9 +3146,27 @@ function papanBaruGambarRows(){
   box.innerHTML=papanBaruRowsHtml();
   box.querySelectorAll('[data-nbr]').forEach(function(el){
     const r=papanBaruRows[+el.dataset.nbr]; if(!r) return;
-    el.querySelector('.ps').oninput=e=>{ r.sub=e.target.value; };
+    const ps=el.querySelector('.ps');
+    ps.oninput=e=>{ r.sub=e.target.value; };
+    // Enter membuat baris berikutnya, Backspace di baris kosong membuangnya —
+    // supaya mengisi sepuluh subtask tidak perlu lepas dari papan ketik.
+    ps.onkeydown=e=>{
+      const i=+el.dataset.nbr;
+      if(e.key==='Enter'){
+        e.preventDefault();
+        papanBaruRows.splice(i+1,0,{sub:'',dl:r.dl||'',nom:0});
+        papanBaruGambarRows();
+        const b=document.querySelectorAll('#nbRows .ps'); if(b[i+1]) b[i+1].focus();
+      } else if(e.key==='Backspace' && ps.value==='' && papanBaruRows.length>1){
+        e.preventDefault();
+        papanBaruRows.splice(i,1);
+        papanBaruGambarRows();
+        const b=document.querySelectorAll('#nbRows .ps');
+        (b[Math.max(0,i-1)]||b[0]).focus();
+      }
+    };
     el.querySelector('.pd').onchange=e=>{ r.dl=e.target.value; };
-    el.querySelector('.pn').onblur=e=>{ const v=papanRp(e.target.value); r.nom=v; e.target.value=v?fmtNum(v):''; };
+    rpWire(el.querySelector('.pn'), v=>{ r.nom=v; });
   });
   box.querySelectorAll('[data-nbdel]').forEach(function(b){
     b.onclick=()=>{ papanBaruRows.splice(+b.dataset.nbdel,1);
@@ -2874,6 +3197,27 @@ function papanBaruWire(){
     papanBaruGambarRows();
     const inp=document.querySelectorAll('#nbRows .ps'); if(inp.length) inp[inp.length-1].focus();
   };
+  const picPasang=()=>{
+    document.querySelectorAll('[data-nbpic]').forEach(b=>b.onclick=()=>{
+      papanBaruPic=b.dataset.nbpic;
+      document.querySelectorAll('[data-nbpic]').forEach(x=>x.classList.toggle('on', x===b));
+    });
+  };
+  picPasang();
+  $('nbPicBaru').onclick=()=>{
+    const n=(prompt('Nama penanggung jawab baru:')||'').trim();
+    if(!n) return;
+    papanBaruPic=n;
+    const kotak=$('nbPicBox'), tbl=$('nbPicBaru');
+    if(!document.querySelector('[data-nbpic="'+n.replace(/"/g,'')+'"]')){
+      const b=document.createElement('button');
+      b.type='button'; b.className='pchip'; b.dataset.nbpic=n; b.textContent=n;
+      kotak.insertBefore(b, tbl);
+    }
+    picPasang();
+    document.querySelectorAll('[data-nbpic]').forEach(x=>x.classList.toggle('on', x.dataset.nbpic===n));
+  };
+  rpWire($('nbBud'), v=>{ papanBaruBud=v; });
   $('nbSimpan').onclick=papanBaruSimpan;
   papanBaruGambarRows();
 }
@@ -2897,7 +3241,9 @@ async function papanBaruSimpan(){
     Object.assign({ brand:auth.brand, password:auth.password }, body))}).then(r=>r.json());
   try{
     const j=await kirim({ type:'simpanKartu', judul:judul, kategori:papanBaruKat,
-      bulan:bulan, tahun:String(papanTahun) });
+      bulan:bulan, tahun:String(papanTahun),
+      pic:papanBaruPic, budget:papanBaruBud,
+      catatan:($('nbNote')?$('nbNote').value.trim():'') });
     if(!j.success){ toast('Gagal: '+(j.error||''), true); kembali(); return; }
     const js=await kirim({ type:'simpanSubtask', idKartu:j.id, items:pakai.map(r=>({
       judul:r.sub.trim(), deadline:r.dl||bawaan, nominal:Number(r.nom)||0, status:PAPAN_ST[0] })) });
@@ -2972,103 +3318,6 @@ function wireAgendaPapan(){
   const s=$('pSave'), r=$('pReset');
   if(s) s.onclick=papanSimpan;
   if(r) r.onclick=()=>{ papanData=null; papanSig=null; renderBrandAgenda(); toast('Semua perubahan dibatalkan.'); };
-}
-
-/* Timeline start–end: 1 baris per card, bar dari item paling awal → paling akhir.
-   Rentang diambil dari tag [DD MM] checklist (field deadlineISO tiap item).
-   agTlScope: 'month' (per bulan, harian) | 'year' (setahun penuh, lintas bulan) */
-const AG_MON3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-function agScopeTabs(){
-  return `<div class="tabs" style="margin:4px 0 2px">
-    <button class="tab ${agTlScope==='month'?'active':''}" id="agScMonth">📅 Per Bulan</button>
-    <button class="tab ${agTlScope==='year'?'active':''}" id="agScYear">📆 Setahun Penuh</button></div>`;
-}
-function renderAgendaTimeline(det){
-  const now=new Date();
-  if(calYear===undefined){ calYear=now.getFullYear(); calMonth=now.getMonth(); }
-  return agScopeTabs() + (agTlScope==='year' ? agTlYearBrand(det) : agTlMonthBrand(det));
-}
-// ── Per bulan (harian) ──
-function agTlMonthBrand(det){
-  const pad=n=>String(n).padStart(2,'0');
-  const dim=new Date(calYear,calMonth+1,0).getDate();
-  const monISO=`${calYear}-${pad(calMonth+1)}-`;
-  const cards={};
-  det.forEach(x=>{
-    if(!x.deadlineISO || x.deadlineISO.slice(0,8)!==monISO) return;
-    const day=+x.deadlineISO.slice(8,10);
-    const c=(cards[x.card]=cards[x.card]||{card:x.card,min:day,max:day,items:0,done:0,pic:x.pic});
-    c.min=Math.min(c.min,day); c.max=Math.max(c.max,day); c.items++;
-    if(agStatusLabel(x.status)==='Selesai') c.done++;
-  });
-  const arr=Object.keys(cards).map(k=>cards[k]).sort((a,b)=>a.min-b.min||a.max-b.max);
-  const bar=`<div class="calbar"><button class="iconbtn" id="calPrev">←</button><span class="calmon">${AG_MON[calMonth]} ${calYear}</span><button class="iconbtn" id="calNext">→</button></div>`;
-  if(!arr.length) return bar+'<div class="agtl-empty">Tidak ada agenda dengan tanggal di bulan ini. Pastikan item checklist punya tag [DD MM].</div>';
-  const ticks=[]; for(let d=1;d<=dim;d+=5){ ticks.push(`<span style="left:${((d-0.5)/dim*100).toFixed(2)}%">${d}</span>`); }
-  ticks.push(`<span style="left:${((dim-0.5)/dim*100).toFixed(2)}%">${dim}</span>`);
-  const grids=[]; for(let d=1;d<dim;d++){ grids.push(`<div class="agtl-grid" style="left:${(d/dim*100).toFixed(2)}%"></div>`); }
-  const rows=arr.map(c=>{
-    const left=((c.min-1)/dim*100), width=Math.max(((c.max-c.min+1)/dim*100),3);
-    const cls=c.done===c.items?'done':(c.done>0?'prog':'plan');
-    const rentang = c.min===c.max ? `${c.min} ${AG_MON3[calMonth]}` : `${c.min}–${c.max} ${AG_MON3[calMonth]}`;
-    return `<div class="agtl-row"><div class="agtl-name">${esc(c.card)||'—'}<small>${c.done}/${c.items} item · ${esc(c.pic)||'—'}</small></div>
-      <div class="agtl-track">${grids.join('')}<div class="agtl-bar ${cls}" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%" title="${esc(c.card)} · ${rentang}">${rentang}</div></div></div>`;
-  }).join('');
-  return bar+`<div class="agtl">
-    <div class="agtl-days"><div></div><div class="agtl-scale">${ticks.join('')}</div></div>
-    ${rows}</div>
-    <div class="note" style="margin-top:8px">Bar = rentang item checklist paling awal→akhir di bulan ini. <span style="color:var(--green4)">Hijau</span>=selesai · <span style="color:var(--amber)">kuning</span>=berjalan · <span style="color:var(--blue)">biru</span>=belum mulai.</div>`;
-}
-// ── Setahun penuh (lintas bulan, sumbu Jan–Des) ──
-function agTlYearBrand(det){
-  const y=calYear;
-  const total=((y%4===0&&y%100!==0)||y%400===0)?366:365;
-  const doy=(Y,M,D)=>Math.round((Date.UTC(Y,M-1,D)-Date.UTC(y,0,1))/86400000)+1; // 1..total
-  const cards={};
-  det.forEach(x=>{
-    if(!x.deadlineISO) return;
-    const Y=+x.deadlineISO.slice(0,4); if(Y!==y) return;
-    const M=+x.deadlineISO.slice(5,7), D=+x.deadlineISO.slice(8,10), n=doy(Y,M,D);
-    const c=(cards[x.card]=cards[x.card]||{card:x.card,min:n,max:n,minMD:[M,D],maxMD:[M,D],items:0,done:0,pic:x.pic});
-    if(n<c.min){c.min=n;c.minMD=[M,D];} if(n>c.max){c.max=n;c.maxMD=[M,D];} c.items++;
-    if(agStatusLabel(x.status)==='Selesai') c.done++;
-  });
-  const arr=Object.keys(cards).map(k=>cards[k]).sort((a,b)=>a.min-b.min||a.max-b.max);
-  const bar=`<div class="calbar"><button class="iconbtn" id="agYrPrev">←</button><span class="calmon">Tahun ${y}</span><button class="iconbtn" id="agYrNext">→</button></div>`;
-  if(!arr.length) return bar+`<div class="agtl-empty">Tidak ada agenda dengan tanggal di tahun ${y}.</div>`;
-  const labels=AG_MON3.map((m,i)=>`<span style="left:${((doy(y,i+1,15)-0.5)/total*100).toFixed(2)}%">${m}</span>`).join('');
-  const grids=AG_MON3.map((m,i)=> i===0?'':`<div class="agtl-grid" style="left:${((doy(y,i+1,1)-1)/total*100).toFixed(2)}%"></div>`).join('');
-  const md=(a)=>`${a[1]} ${AG_MON3[a[0]-1]}`;
-  const rows=arr.map(c=>{
-    const left=((c.min-1)/total*100), width=Math.max(((c.max-c.min+1)/total*100),1.5);
-    const cls=c.done===c.items?'done':(c.done>0?'prog':'plan');
-    const rentang = c.min===c.max ? md(c.minMD) : `${md(c.minMD)} – ${md(c.maxMD)}`;
-    return `<div class="agtl-row"><div class="agtl-name">${esc(c.card)||'—'}<small>${rentang} · ${c.done}/${c.items}</small></div>
-      <div class="agtl-track">${grids}<div class="agtl-bar ${cls}" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%" title="${esc(c.card)} · ${rentang}"></div></div></div>`;
-  }).join('');
-  return bar+`<div class="agtl">
-    <div class="agtl-days"><div></div><div class="agtl-scale">${labels}</div></div>
-    ${rows}</div>
-    <div class="note" style="margin-top:8px">Satu tahun penuh — tiap bar rentang card dari item paling awal→akhir. Rentang tertulis di bawah nama card. <span style="color:var(--green4)">Hijau</span>=selesai · <span style="color:var(--amber)">kuning</span>=berjalan · <span style="color:var(--blue)">biru</span>=belum mulai.</div>`;
-}
-function renderAgendaCalendar(det){
-  const now=new Date();
-  if(calYear===undefined){ calYear=now.getFullYear(); calMonth=now.getMonth(); }
-  const pad=n=>String(n).padStart(2,'0');
-  const byDate={}; det.forEach(x=>{ if(x.deadlineISO){ (byDate[x.deadlineISO]=byDate[x.deadlineISO]||[]).push(x); } });
-  const startDow=(new Date(calYear,calMonth,1).getDay()+6)%7; // Senin=0
-  const dim=new Date(calYear,calMonth+1,0).getDate();
-  const cells=[]; for(let i=0;i<startDow;i++)cells.push(''); for(let d=1;d<=dim;d++)cells.push(d); while(cells.length%7)cells.push('');
-  const todayISO=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-  const grid=cells.map(d=>{
-    if(d==='')return'<div class="calcell empty"></div>';
-    const iso=`${calYear}-${pad(calMonth+1)}-${pad(d)}`, items=byDate[iso]||[];
-    const chips=items.map(x=>`<div class="calitem${agStatusLabel(x.status)==='Selesai'?' done':''}" title="${esc(x.card)} — ${esc(x.subtask)}">${esc((x.subtask||x.card)).slice(0,24)}</div>`).join('');
-    return `<div class="calcell${iso===todayISO?' today':''}"><div class="calnum">${d}</div>${chips}</div>`;
-  }).join('');
-  const dow=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
-  return `<div class="calbar"><button class="iconbtn" id="calPrev">←</button><span class="calmon">${AG_MON[calMonth]} ${calYear}</span><button class="iconbtn" id="calNext">→</button></div>
-    <div class="calhead">${dow.map(d=>`<div>${d}</div>`).join('')}</div><div class="calgrid">${grid}</div>`;
 }
 
 /* ---- FINANCE (password gate) ---- */
