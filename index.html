@@ -6,26 +6,31 @@
 <title>NRN — Brand Needs</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* Kertas dingin, tinta nyaris hitam, satu aksen petrol. Warna lain hanya untuk
+   makna: merah lewat tenggat, hijau selesai, amber perlu perhatian.
+   Nama token sengaja dipertahankan supaya 264 pemakaiannya tidak perlu disentuh. */
 :root{
- --green:#233a2c;--green2:#2f4d3a;--green4:#2d6a4f;--green-bg:#e6f1ea;
- --gold:#c8a96e;--gold2:#e8c98e;--gold-bg:#f5ecd8;
- --cream:#f6f2ea;--cream2:#ece5d8;--cream3:#e0d8c8;--white:#fff;
- --red:#9b2226;--red-bg:#f7e3e3;--amber:#7f5000;--amber-bg:#fff0cc;
- --blue:#1d4e6f;--blue-bg:#e3eef5;
- --purple:#5b3a8e;--purple-bg:#ece4f7;
- --text:#241c12;--text2:#4f4534;--text3:#8a8170;
- --radius:13px;--shadow:0 4px 22px rgba(35,40,30,.10);
+ --green:#0d3a3d;--green2:#124c50;--green4:#2f6b45;--green-bg:#dff0e4;
+ --gold:#0f5f63;--gold2:#7fd3d7;--gold-bg:#dcedec;
+ --cream:#f1f1ee;--cream2:#e3e3dd;--cream3:#d8d8d1;--white:#fff;
+ --red:#b23b2e;--red-bg:#fbe7e3;--amber:#8a6410;--amber-bg:#fbf1da;
+ --blue:#2f4a7a;--blue-bg:#e4e9f3;
+ --purple:#6b2a68;--purple-bg:#f2e4f1;
+ --text:#15171a;--text2:#585d63;--text3:#8c9199;
+ --radius:8px;--shadow:0 1px 2px rgba(16,20,24,.05),0 6px 20px rgba(16,20,24,.06);
 }
-body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-.num{font-family:'DM Mono',monospace;font-variant-numeric:tabular-nums}
+body{font-family:'Schibsted Grotesk',sans-serif;background:var(--cream);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .header{background:var(--green);padding:18px 26px;position:relative;overflow:hidden}
 .header::before{content:'';position:absolute;top:-70px;right:-30px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(200,169,110,.18),transparent 70%)}
 .header-in{max-width:1100px;margin:0 auto;position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
-.header h1{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;line-height:1.1}
+.eyebrow{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+/* Di atas header petrol gelap, aksen gelap tidak terbaca — pakai yang terang. */
+.header .eyebrow{color:var(--gold2)}
+.header h1{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;color:#fff;line-height:1.1}
 .header h1 em{color:var(--gold2);font-style:normal}
 .spacer{flex:1}
 .brandbadge{display:none;align-items:center;gap:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 12px;color:#fff;font-size:13px;font-weight:600}
@@ -35,7 +40,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .wrap{max-width:1100px;margin:0 auto;padding:22px 18px 70px}
 .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
 .btn{height:42px;padding:0 18px;border:none;border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.btn-gold{background:var(--gold);color:#3a2a10}
+.btn-gold{background:var(--gold);color:#fff}
 .btn-gold:hover{background:var(--gold2)}
 .btn-gold:disabled{opacity:.5;cursor:not-allowed}
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
@@ -46,19 +51,19 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 @media(max-width:560px){.row2{grid-template-columns:1fr}}
 /* login */
 #login{max-width:420px;margin:40px auto}
-#login h2{font-family:'DM Serif Display',serif;font-size:22px;color:var(--green);font-weight:400;margin-bottom:3px}
+#login h2{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;color:var(--green);font-weight:600;margin-bottom:3px}
 #login .muted{color:var(--text3);font-size:12.5px;margin-bottom:16px}
 .err{background:var(--red-bg);color:var(--red);border-radius:9px;padding:9px 12px;font-size:12.5px;margin-bottom:12px;display:none}
 .err.show{display:block}
 /* app */
 #app{display:none}
 #app.show{display:block}
-.section-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--green);font-weight:400;margin:24px 0 11px}
+.section-title{font-family:'Bricolage Grotesque',sans-serif;font-size:18px;color:var(--green);font-weight:600;margin:24px 0 11px}
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .kpi{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 15px}
-.kpi h3{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green4);font-weight:500}
-.kpi .v{font-family:'DM Serif Display',serif;font-size:24px;color:var(--green);margin-top:3px}
+.kpi h3{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green4);font-weight:500}
+.kpi .v{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;color:var(--green);margin-top:3px}
 .kpi.deal .v{color:var(--green4)}.kpi.wait .v{color:var(--amber)}.kpi.cancel .v{color:var(--red)}
 .kpi.sampling .v{color:var(--purple)}
 .kpi.conv .v{color:var(--blue)}
@@ -82,14 +87,14 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .pane{display:none}.pane.show{display:block}
 /* calendar */
 .calbar{display:flex;align-items:center;gap:14px;justify-content:center;margin:14px 0 10px}
-.calmon{font-family:'DM Serif Display',serif;font-size:17px;color:var(--green)}
+.calmon{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;color:var(--green)}
 .calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
-.calhead div{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;color:var(--text3);text-align:center;font-weight:600}
+.calhead div{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;text-transform:uppercase;color:var(--text3);text-align:center;font-weight:600}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .calcell{min-height:78px;border:1px solid var(--cream2);border-radius:8px;background:var(--white);padding:5px 5px 3px}
 .calcell.empty{background:transparent;border:none}
 .calcell.today{border-color:var(--gold);background:var(--gold-bg)}
-.calnum{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px}
+.calnum{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px}
 .calitem{font-size:9.5px;line-height:1.25;background:var(--green-bg);color:var(--green4);border-radius:4px;padding:2px 4px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default}
 .calitem.done{background:var(--cream2);color:var(--text3);text-decoration:line-through}
 @media(max-width:640px){.calcell{min-height:56px}.calitem{font-size:8.5px}}
@@ -97,7 +102,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .agtl{display:flex;flex-direction:column;gap:5px;margin-top:8px}
 .agtl-days{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:end;font-size:9px;color:var(--text3)}
 .agtl-scale{position:relative;height:14px}
-.agtl-scale span{position:absolute;transform:translateX(-50%);font-family:'DM Mono',monospace}
+.agtl-scale span{position:absolute;transform:translateX(-50%);font-family:'IBM Plex Mono',ui-monospace,monospace}
 .agtl-row{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center}
 .agtl-name{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .agtl-name small{display:block;font-weight:400;color:var(--text3);font-size:10px}
@@ -112,7 +117,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .agedit .ag-dl{width:100%;max-width:128px;font-size:11.5px;padding:3px 4px;border:1px solid var(--cream2);border-radius:6px;background:var(--white)}
 .agedit .ag-nom{width:100%;max-width:96px;font-size:11.5px;padding:3px 5px;border:1px solid var(--cream2);border-radius:6px;background:var(--white);text-align:right}
 .agedit .ag-st{width:100%;font-size:11.5px;padding:3px 4px;border:1px solid var(--cream2);border-radius:6px;background:var(--white)}
-.agedit tr.dirty td{background:#fffaeb}
+.agedit tr.dirty td{background:var(--gold-bg)}
 /* ── Papan (kanban per bulan, mengikuti list board brand) ── */
 .papan{display:flex;gap:9px;align-items:flex-start;overflow-x:auto;padding:4px 2px 8px}
 .papan .pcol{flex:0 0 258px;background:var(--cream);border:1px solid var(--cream2);border-radius:12px;display:flex;flex-direction:column;max-height:62vh}
@@ -181,17 +186,17 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .prow .del{background:none;border:0;color:var(--text3);cursor:pointer;font-size:15px;padding:0}
 .prow .del:hover{color:var(--red)}
 /* Status subtask: dipilih sendiri, tidak lagi diturunkan dari mana pun. */
-.prow select.pst.oto{background:#f3f7f2;border-style:dashed;color:var(--text2)}
+.prow select.pst.oto{background:var(--green-bg);border-style:dashed;color:var(--text2)}
 .kabar{margin:0 0 12px;border-radius:10px;border:1px solid var(--cream2);overflow:hidden}
 .kabar .baris{display:flex;gap:10px;align-items:flex-start;padding:10px 13px;border-bottom:1px solid var(--cream2);font-size:12.5px;line-height:1.5}
 .kabar .baris:last-child{border-bottom:0}
-.kabar .baris.ok{background:#f2f8f3;border-left:4px solid var(--green4)}
+.kabar .baris.ok{background:var(--green-bg);border-left:4px solid var(--green4)}
 .kabar .baris.no{background:#fdf3f2;border-left:4px solid var(--red)}
 .kabar .baris .t{flex:1;min-width:0;color:var(--text)}
 .kabar .baris .t small{display:block;margin-top:2px;color:var(--text2);font-size:11.5px}
 .kabar .tutup{background:none;border:0;color:var(--text3);cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
 .kabar .tutup:hover{color:var(--text)}
-.ptunggu{margin-top:7px;padding:7px 9px;border:1px solid var(--gold);border-radius:8px;background:#fffaf0;font-size:11.5px;color:var(--text2);line-height:1.5}
+.ptunggu{margin-top:7px;padding:7px 9px;border:1px solid var(--gold);border-radius:8px;background:#f6f8f8;font-size:11.5px;color:var(--text2);line-height:1.5}
 .ptunggu b{color:var(--text)}
 .pdet{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px 12px}
 .pdet .it{min-width:0}
@@ -202,13 +207,13 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .prow .cat{margin-top:5px;display:flex;gap:5px;align-items:center}
 .prow .cat .ic{font-size:11px;color:var(--text3);flex:0 0 auto}
 .prow input.pc{font-size:11.5px}
-.prow.adacat{border-color:var(--gold);background:#fffaf0}
+.prow.adacat{border-color:var(--gold);background:#f6f8f8}
 .prow .gen{margin-top:5px;font-size:10px;color:var(--text3);word-break:break-word}
 .prow .gen code{background:var(--white);padding:1px 4px;border-radius:4px}
 .aglist{display:flex;flex-direction:column;gap:6px}
 .agblok{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;
  border:1px solid var(--cream2);border-radius:9px;background:var(--cream)}
-.agblok.on{border-color:var(--gold);background:#fffaf0}
+.agblok.on{border-color:var(--gold);background:#f6f8f8}
 .agblok .agnm{font-weight:700;font-size:12.5px;flex:0 0 118px}
 .agblok .agfs{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .agblok .agf{display:flex;gap:5px;align-items:center;font-size:11.5px;color:var(--text2)}
@@ -220,7 +225,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .pchips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
 .pchip{background:var(--cream);border:1px solid var(--cream2);border-radius:999px;cursor:pointer;font-size:10.5px;font-weight:700;color:var(--text2);padding:3px 9px}
 .pchip:hover{border-color:var(--gold);color:var(--text)}
-.pchip.on{background:var(--gold);border-color:var(--gold);color:#3a2a10}
+.pchip.on{background:var(--gold);border-color:var(--gold);color:#fff}
 @media(max-width:560px){
   .prow .g1{grid-template-columns:22px 1fr 1fr 24px}
   .prow .g1 .ps{grid-column:2 / -1}
@@ -238,7 +243,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 .filterbar input{flex:1;min-width:180px}
 .filterbar input:focus,.filterbar select:focus{border-color:var(--green4)}
 table{width:100%;border-collapse:collapse;font-size:12.6px}
-thead th{text-align:left;color:var(--text3);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-family:'DM Mono',monospace;padding:9px 10px;border-bottom:1.5px solid var(--cream2);white-space:nowrap}
+thead th{text-align:left;color:var(--text3);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-family:'IBM Plex Mono',ui-monospace,monospace;padding:9px 10px;border-bottom:1.5px solid var(--cream2);white-space:nowrap}
 tbody td{padding:9px 10px;border-bottom:1px solid var(--cream2);white-space:nowrap}
 tbody tr:hover{background:var(--cream)}
 tbody tr.aging{background:var(--red-bg)}
@@ -259,7 +264,7 @@ tbody tr.aging:hover{background:#f3d5d5}
   background-image:none;transition:filter .12s}
 .inq-st:hover{filter:brightness(.95)}
 .inq-st:disabled{opacity:.55;cursor:wait}
-.inq-st.st-quotation{background:var(--gold-bg);color:var(--amber);border-color:#e8d49a}
+.inq-st.st-quotation{background:var(--gold-bg);color:var(--amber);border-color:var(--gold2)}
 .inq-st.st-sampling{background:var(--purple-bg);color:var(--purple);border-color:#cbb8e6}
 .inq-st.st-deal{background:var(--green-bg);color:var(--green4);border-color:#bfe0cc}
 .inq-st.st-cancel{background:var(--red-bg);color:var(--red);border-color:#e8b9b9}
@@ -269,21 +274,21 @@ tbody tr.aging:hover{background:#f3d5d5}
 .ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .ins-col{border:1.5px solid var(--cream2);border-radius:10px;padding:11px 12px;background:var(--cream)}
 .ins-col.good{border-color:#bfe0cc;background:var(--green-bg)}
-.ins-col.warn{border-color:#e8d49a;background:var(--gold-bg)}
+.ins-col.warn{border-color:var(--gold2);background:var(--gold-bg)}
 .ins-col.act{border-color:#e8b9b9;background:var(--red-bg)}
 .ins-col h4{font-size:12px;margin-bottom:7px}
-.ins-n{font-family:'DM Mono',monospace;opacity:.6;font-weight:400}
+.ins-n{font-family:'IBM Plex Mono',ui-monospace,monospace;opacity:.6;font-weight:400}
 .ins-col ul{margin:0;padding-left:16px}
 .ins-col li{font-size:12.5px;line-height:1.55;margin-bottom:6px}
 .ins-tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.07);margin-right:3px}
-.ins-col code{font-family:'DM Mono',monospace;font-size:11px;background:rgba(0,0,0,.06);padding:1px 4px;border-radius:3px}
+.ins-col code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;background:rgba(0,0,0,.06);padding:1px 4px;border-radius:3px}
 .ins-empty{font-size:12px;color:var(--text3)}
 .ins-foot{margin-top:11px;font-size:11.5px;color:var(--text3);line-height:1.5}
 /* Laporan */
-.lap-na{font-size:12px;color:var(--text3);font-family:'DM Sans',sans-serif;font-weight:400;font-style:italic}
-.lap-sub{font-size:11px;color:var(--text3);margin-top:3px;font-family:'DM Mono',monospace}
+.lap-na{font-size:12px;color:var(--text3);font-family:'Schibsted Grotesk',sans-serif;font-weight:400;font-style:italic}
+.lap-sub{font-size:11px;color:var(--text3);margin-top:3px;font-family:'IBM Plex Mono',ui-monospace,monospace}
 tr.lap-od td{background:#fdf0f0}
-tr.lap-soon td{background:#fffaeb}
+tr.lap-soon td{background:var(--gold-bg)}
 /* Finance: kartu bisa-klik, bar kelengkapan, ikon penjelasan */
 .kpi.klik{cursor:pointer;transition:border-color .12s,box-shadow .12s}
 .kpi.klik:hover{border-color:var(--gold)}
@@ -324,7 +329,7 @@ tr.lap-soon td{background:#fffaeb}
 .overlay{position:fixed;inset:0;background:rgba(30,38,28,.55);display:none;place-items:center;z-index:90;padding:18px}
 .overlay.show{display:grid}
 .modal{width:min(560px,96vw);max-height:92vh;overflow:auto;background:var(--white);border-radius:16px;padding:22px}
-.modal h2{font-family:'DM Serif Display',serif;font-size:20px;color:var(--green);font-weight:400;margin-bottom:3px}
+.modal h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;color:var(--green);font-weight:600;margin-bottom:3px}
 .modal .muted{color:var(--text3);font-size:12.5px;margin-bottom:14px}
 table thead th{cursor:pointer;user-select:none}.sort-ind{opacity:.55;font-size:.85em}
 /* Awalan [MKT]/[SLS] ditampilkan sebagai label, bukan bagian judul. */
@@ -334,12 +339,12 @@ table thead th{cursor:pointer;user-select:none}.sort-ind{opacity:.55;font-size:.
 .picchip{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;
   margin-right:6px;vertical-align:middle;white-space:nowrap}
 .picchip.kcl{font-size:8.5px;padding:1px 6px;margin-right:5px}
-.katchip[data-kat="MKT"]{background:#dceadb;color:#2f5131}
-.katchip[data-kat="SLS"]{background:#fde8c8;color:#7f5000}
-.katchip[data-kat="PRD"]{background:#dde6f5;color:#2a4a7a}
-.katchip[data-kat="EVT"]{background:#f1dcf0;color:#6b2a68}
+.katchip[data-kat="MKT"]{background:#dde9e4;color:#2f6b45}
+.katchip[data-kat="SLS"]{background:#f6e7cf;color:#7f5000}
+.katchip[data-kat="PRD"]{background:#dfe6f2;color:#2a4a7a}
+.katchip[data-kat="EVT"]{background:#eedff0;color:#6b2a68}
 .katchip[data-kat="OPS"]{background:#e3e3dd;color:#4a4a42}
-.katchip[data-kat="CS"]{background:#d9eceb;color:#245c59}
+.katchip[data-kat="CS"]{background:#d8ebec;color:#0f5f63}
 .pnotemark{font-size:9.5px;color:var(--text3);margin-left:6px;white-space:nowrap}
 .rpbaca{display:block;font-size:11px;color:var(--text3);margin-top:5px;min-height:14px}
 span.rpbaca{display:inline;margin-top:0}
@@ -1095,7 +1100,7 @@ th{background:#233a2c;color:#fff;font-size:8pt;font-weight:700;text-align:left;p
 td{border-bottom:.5pt solid #ddd6c8;padding:4pt 6pt;font-size:8.5pt;vertical-align:top}
 tbody tr:nth-child(even) td{background:#faf7f1}
 tr.lap-od td{background:#fdf0f0 !important}
-tr.lap-soon td{background:#fffaeb !important}
+tr.lap-soon td{background:var(--gold-bg) !important}
 td.num,td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .kpis,.brandgrid{display:flex;flex-wrap:wrap;gap:6pt;margin:6pt 0}
 .kpi,.bcard{border:.5pt solid #ddd6c8;border-radius:4pt;padding:5pt 8pt;min-width:88pt;background:#faf7f1}
@@ -1107,7 +1112,7 @@ td.num,td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .muted{color:#8a8170}
 .pill{font-size:7pt;font-weight:700;padding:1pt 4pt;border-radius:6pt;border:.5pt solid #ccc;white-space:nowrap}
 .pill.deal,.pill.done{background:#e6f1ea;border-color:#bfe0cc;color:#2d6a4f}
-.pill.wait,.pill.prog{background:#fff0cc;border-color:#e8d49a;color:#7f5000}
+.pill.wait,.pill.prog{background:#fff0cc;border-color:var(--gold2);color:#7f5000}
 .pill.cancel{background:#f7e3e3;border-color:#e8b9b9;color:#9b2226}
 .pill.sampling{background:#ece4f7;border-color:#cbb8e6;color:#5b3a8e}
 .tag{font-size:7pt;padding:1pt 4pt;border-radius:4pt;background:#eee}
@@ -1117,7 +1122,7 @@ td.num,td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .ins-grid{display:flex;gap:6pt;align-items:stretch}
 .ins-col{flex:1;border:.5pt solid #ddd6c8;border-radius:4pt;padding:6pt;background:#f6f2ea}
 .ins-col.good{background:#e6f1ea;border-color:#bfe0cc}
-.ins-col.warn{background:#f5ecd8;border-color:#e8d49a}
+.ins-col.warn{background:#f5ecd8;border-color:var(--gold2)}
 .ins-col.act{background:#f7e3e3;border-color:#e8b9b9}
 .ins-col h4{font-size:8pt;margin:0 0 4pt}
 .ins-col ul{margin:0;padding-left:9pt}
@@ -1980,8 +1985,8 @@ function papanKat(card){
 // ── PIC sebagai label ────────────────────────────────────────
 // Warnanya diturunkan dari namanya sendiri, jadi satu orang selalu dapat warna
 // yang sama di seluruh papan tanpa perlu daftar warna yang dirawat manual.
-const PIC_WARNA=[['#dceadb','#2f5131'],['#fde8c8','#7f5000'],['#dde6f5','#2a4a7a'],
-                 ['#f1dcf0','#6b2a68'],['#d9eceb','#245c59'],['#eee1d7','#6b4423']];
+const PIC_WARNA=[['#dde9e4','#2f6b45'],['#f6e7cf','#7f5000'],['#dfe6f2','#2a4a7a'],
+                 ['#eedff0','#6b2a68'],['#d8ebec','#0f5f63'],['#eee1d7','#6b4423']];
 function picWarna(nama){
   const t=String(nama||''); let h=0;
   for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))>>>0;
