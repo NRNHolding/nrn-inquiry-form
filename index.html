@@ -693,17 +693,14 @@ span.rpbaca{display:inline;margin-top:0}
   <!-- APP -->
   <div id="app">
     <div class="ntabs" id="brandTabs">
-      <button class="ntab on" data-pane="inquiry">📋 Sales Report</button>
-      <a class="ntab luar" href="https://nrnholding.github.io/nrn-agenda/" target="_blank" rel="noopener" title="Agenda sekarang punya aplikasi sendiri">📌 Agenda ↗</a>
-      <button class="ntab" data-pane="finance">💰 Finance</button>
-      <button class="ntab" data-pane="marketing">📊 Marketing</button>
-      <button class="ntab" data-pane="laporan">📄 Laporan</button>
+      <button class="ntab on" data-pane="laporan">📄 Laporan</button>
+      <a class="ntab luar" href="https://nrnholding.github.io/nrn-agenda/" target="_blank" rel="noopener" title="Agenda punya aplikasi sendiri">📌 Agenda ↗</a>
       <span style="flex:1"></span>
       <span class="segarinfo" id="segarInfo"></span>
       <button class="ntab segar" id="btnSegar" type="button" title="Muat ulang data tab ini tanpa keluar dari sesi">⟳</button>
     </div>
 
-    <div id="pane-inquiry" class="pane show">
+    <div id="pane-inquiry" class="pane">
     <!-- Summary -->
     <div class="section-title">📊 Summary Inquiry</div>
     <div class="kpis">
@@ -838,7 +835,7 @@ span.rpbaca{display:inline;margin-top:0}
 
     <div id="pane-finance"   class="pane"></div>
     <div id="pane-marketing" class="pane"></div>
-    <div id="pane-laporan"   class="pane"></div>
+    <div id="pane-laporan"   class="pane show"></div>
   </div>
 
 </div>
@@ -968,7 +965,11 @@ async function login(){
     $('badgeBrand').textContent = brand;
     setJenisOptions(brand);
     salesTargets = data.targets || [];
+    // Tetap dijalankan walau pane-nya tidak ditampilkan lagi: Laporan menyusun
+    // tabel dan angka konversinya dari currentList yang diisi renderList.
+    // Tanpa ini Laporan tidak error — ia cuma diam-diam melaporkan nol.
     renderSummary(data.summary); renderList(data.inquiries); renderBrandTarget();
+    loadBrandLaporan();
   }catch(e){
     err.textContent = 'Gagal terhubung ke server. Cek koneksi / URL Web App.';
     err.className = 'err show';
@@ -986,7 +987,7 @@ $('logoutBtn').onclick = ()=>{
   // reset panes brand needs
   agendaLoaded = mktLoaded = finLoaded = false; finPw = '';
   brandAgenda = brandFin = brandMkt = null;
-  switchPane('inquiry');
+  switchPane('laporan');
 };
 
 /* ====== TARGET vs TERCAPAI (brand) ====== */
@@ -1855,7 +1856,7 @@ const AG_MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus'
 const muatTerakhir = {};
 function paneAktif(){
   const b=document.querySelector('.ntab.on');
-  return b?b.dataset.pane:'inquiry';
+  return b?b.dataset.pane:'laporan';
 }
 function umurMuat(){
   const t=muatTerakhir[paneAktif()];
@@ -1893,7 +1894,15 @@ setInterval(tandaiWaktuMuat, 30000);
 function switchPane(pane){
   document.querySelectorAll('.ntab').forEach(b=>b.classList.toggle('on', b.dataset.pane===pane));
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('show', p.id==='pane-'+pane));
-  if(pane==='marketing' && !mktLoaded)    loadBrandMarketing();
+  if(pane==='marketing'){
+    // mktLoaded cuma berarti DATANYA ada, bukan bahwa pane ini sudah digambar.
+    // loadBrandLaporan ikut menarik data marketing untuk laporannya lalu
+    // menyetel bendera itu — tanpa pernah menggambar pane Marketing. Dulu
+    // akibatnya: buka Laporan dulu, lalu Marketing, tabnya kosong selamanya.
+    // Jadi yang ditanya pane-nya, bukan benderanya.
+    if(!mktLoaded) loadBrandMarketing();
+    else if(!$('pane-marketing').innerHTML.trim()) renderBrandMarketing();
+  }
   if(pane==='finance')  openFinancePane();
   if(pane==='laporan')  loadBrandLaporan();
   if(!muatTerakhir[pane]) muatTerakhir[pane]=Date.now();
