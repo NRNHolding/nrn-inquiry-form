@@ -915,7 +915,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':
    "💼 Sales ↗" membuka app langsung di brand yang sedang login; angka
    ringkasnya ikut di Laporan (lewat hub: action=getSalesPipeline). */
 const SALES_APP = 'https://sales-pipeline.nrntimotius.workers.dev/';
-const SALES_BIZ = { 'Rove Gifts':'rove', 'Radja Leather':'radja' };
+const SALES_BIZ = { 'Rove Gifts':'rove', 'Radja Leather':'radja', 'Revolt Industry':'revolt', 'Winddam ID':'winddam' };
 // Ringkasan Sales Pipeline brand yang login: {ok,...} dari app, {ok:false,error} kalau gagal, null kalau brand tidak memakai app.
 function salesBrand(){
   if(!SALES_BIZ[auth.brand]) return null;
@@ -1632,7 +1632,7 @@ function buildInsight(D){
   }
 
   /* ═══ SALES PIPELINE ═══
-     Rove Gifts & Radja Leather mencatat inquiry di app Sales Pipeline, bukan di
+     Brand di Sales Pipeline (Rove, Radja, Revolt, Winddam) mencatat inquiry di app itu, bukan di
      daftar inquiry hub. Untuk brand itu bagian Inquiry diganti angka ringkas dari
      app tsb (D.sales); daftar inquiry hub tidak dinilai sama sekali. */
   if(D.pakaiSales){ insSales(D, put, S, W, A); return { sudah:S, perhatian:W, aksi:A }; }
