@@ -695,6 +695,7 @@ span.rpbaca{display:inline;margin-top:0}
     <div class="ntabs" id="brandTabs">
       <button class="ntab on" data-pane="laporan">📄 Laporan</button>
       <a class="ntab luar" href="https://nrnholding.github.io/nrn-agenda/" target="_blank" rel="noopener" title="Agenda punya aplikasi sendiri">📌 Agenda ↗</a>
+      <a class="ntab luar" id="salesLink" href="https://sales-pipeline.nrntimotius.workers.dev/" target="_blank" rel="noopener" title="Sales Pipeline punya aplikasi sendiri" style="display:none">💼 Sales ↗</a>
       <span style="flex:1"></span>
       <span class="segarinfo" id="segarInfo"></span>
       <button class="ntab segar" id="btnSegar" type="button" title="Muat ulang data tab ini tanpa keluar dari sesi">⟳</button>
@@ -909,6 +910,19 @@ const fmtRp = n => 'Rp ' + (Number(n)||0).toLocaleString('id-ID');
 const fmtNum = n => (Number(n)||0).toLocaleString('id-ID');
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+/* ====== SALES PIPELINE (app terpisah) ======
+   Brand yang memakai Sales Pipeline → kode bisnisnya di app itu. Tombol
+   "💼 Sales ↗" membuka app langsung di brand yang sedang login; angka
+   ringkasnya ikut di Laporan (lewat hub: action=getSalesPipeline). */
+const SALES_APP = 'https://sales-pipeline.nrntimotius.workers.dev/';
+const SALES_BIZ = { 'Rove Gifts':'rove', 'Radja Leather':'radja' };
+function setSalesLink(brand){
+  const a=$('salesLink'); if(!a) return;
+  const k=SALES_BIZ[brand];
+  a.style.display = k ? '' : 'none';
+  a.href = k ? SALES_APP+'?biz='+k : SALES_APP;
+}
+
 /* ====== JENIS INQUIRY PER-BRAND ====== */
 const JENIS_BY_BRAND = {
   'Winddam ID':      ['Whole-sale','Customized Order','Retail'],
@@ -963,6 +977,7 @@ async function login(){
     $('app').classList.add('show');
     $('brandBadge').classList.add('show');
     $('badgeBrand').textContent = brand;
+    setSalesLink(brand);
     setJenisOptions(brand);
     salesTargets = data.targets || [];
     // Tetap dijalankan walau pane-nya tidak ditampilkan lagi: Laporan menyusun
@@ -986,7 +1001,8 @@ $('logoutBtn').onclick = ()=>{
   $('loginPw').value = '';
   // reset panes brand needs
   agendaLoaded = mktLoaded = finLoaded = false; finPw = '';
-  brandAgenda = brandFin = brandMkt = null;
+  brandAgenda = brandFin = brandMkt = null; lapSales = null;
+  setSalesLink('');
   switchPane('laporan');
 };
 
@@ -2241,16 +2257,26 @@ function renderBrandMarketing(){
 }
 
 /* ---- LAPORAN BULANAN (brand bikin sendiri) ---- */
-let lapMonth = AG_MON[new Date().getMonth()], lapBudget=null, lapNotesBrand=null;
+let lapMonth = AG_MON[new Date().getMonth()], lapBudget=null, lapNotesBrand=null, lapSales=null;
+// Ringkasan Sales Pipeline untuk bulan laporan. Gagal di sini tidak boleh
+// menggagalkan Laporan — cukup tampil sebagai catatan di bagiannya.
+async function fetchBrandSales(q, yr){
+  if(!SALES_BIZ[auth.brand]) return null;
+  const ym = yr+'-'+String(AG_MON.indexOf(lapMonth)+1).padStart(2,'0');
+  try{ return await fetch(APPS_SCRIPT_URL+'?action=getSalesPipeline&month='+ym+q).then(r=>r.json()); }
+  catch(e){ return { success:false, error:'Gagal terhubung ke server.' }; }
+}
 async function loadBrandLaporan(){
   const box=$('pane-laporan'); box.innerHTML='<div class="note" style="padding:24px;text-align:center">⏳ Memuat laporan…</div>';
   const q='&brand='+encodeURIComponent(auth.brand)+'&password='+encodeURIComponent(auth.password);
   const yr=new Date().getFullYear();
   try{
-    const [budget, notes]=await Promise.all([
+    const [budget, notes, sales]=await Promise.all([
       fetch(APPS_SCRIPT_URL+'?action=getBrandBudget'+q).then(r=>r.json()),
-      fetch(APPS_SCRIPT_URL+'?action=getBrandReportNotes&month='+encodeURIComponent(lapMonth)+'&year='+yr+q).then(r=>r.json())
+      fetch(APPS_SCRIPT_URL+'?action=getBrandReportNotes&month='+encodeURIComponent(lapMonth)+'&year='+yr+q).then(r=>r.json()),
+      fetchBrandSales(q, yr)
     ]);
+    lapSales=sales;
     if(!budget.success){ box.innerHTML='<div class="err show">'+esc(budget.error||'Gagal memuat')+'</div>'; return; }
     lapBudget=budget;
     lapNotesBrand=notes.success?notes.notes:{wins:'',losses:'',opportunity:'',problem:''};
@@ -2390,6 +2416,32 @@ function lapInqTable(list, kosong){
   <div class="note"><b>Update Terakhir</b> = tahap terakhir yang tercatat &amp; tanggalnya · <b>Umur</b> = sudah berapa lama di tahap itu (merah = mengendap &gt;${INS.quoStale} hari).</div>`;
 }
 
+function lapSalesHtml(S){
+  if(!S) return '';   // brand ini tidak memakai Sales Pipeline
+  const head=`<div class="section-title">💼 Sales Pipeline <span class="muted" style="font-size:12px;font-weight:400">(dari app Sales Pipeline · <a href="${esc(SALES_APP+'?biz='+(SALES_BIZ[auth.brand]||''))}" target="_blank" rel="noopener">buka ↗</a>)</span></div>`;
+  if(!S.success) return head+`<div class="note">${esc(S.error||'Ringkasan belum bisa dimuat.')}</div>`;
+  const b=(S.bisnis||[])[0];
+  if(!b) return '';
+  if(!b.ok) return head+`<div class="note">${esc(b.error||'Spreadsheet pipeline belum bisa dibaca.')}</div>`;
+  const B=b.bulan||{}, tahap=(b.perTahap||[]).filter(x=>x.jumlah), pic=(b.perPic||[]).slice().sort((x,y)=>y.nilai-x.nilai);
+  return head+`
+    <div class="kpis">
+      <div class="kpi"><h3>Masuk ${lapMonth}</h3><div class="v num">${B.masuk||0}</div></div>
+      <div class="kpi deal"><h3>✅ Selesai ${lapMonth}</h3><div class="v num">${B.selesai||0}</div><div class="lap-sub">${fmtRp(B.nilaiSelesai)}</div></div>
+      <div class="kpi cancel"><h3>❌ Batal ${lapMonth}</h3><div class="v num">${B.batal||0}</div></div>
+      <div class="kpi wait"><h3>🔄 Berjalan (hari ini)</h3><div class="v num">${b.berjalan}</div><div class="lap-sub">${fmtRp(b.nilaiBerjalan)}</div></div>
+      <div class="kpi cancel"><h3>⏳ Macet</h3><div class="v num">${b.macet}</div><div class="lap-sub">lewat batas hari tahapnya</div></div>
+      <div class="kpi sampling"><h3>📞 Perlu dihubungi</h3><div class="v num">${b.hubungiHariIni}</div><div class="lap-sub">jadwal kontak sampai hari ini</div></div>
+    </div>
+    ${tahap.length?`<div class="tablewrap"><table><thead><tr><th>Tahap</th><th>Order</th><th>Nilai</th><th>Macet</th></tr></thead><tbody>
+      ${tahap.map(x=>`<tr><td>${esc(x.tahap)}</td><td class="num">${x.jumlah}</td><td class="num">${fmtRp(x.nilai)}</td><td class="num"${x.macet?' style="color:var(--red);font-weight:700"':''}>${x.macet||'—'}</td></tr>`).join('')}
+    </tbody></table></div>`:'<div class="note">Belum ada order di Sales Pipeline.</div>'}
+    ${pic.length?`<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>PIC</th><th>Order berjalan</th><th>Macet</th><th>Nilai berjalan</th></tr></thead><tbody>
+      ${pic.map(x=>`<tr><td>${esc(x.pic)}</td><td class="num">${x.berjalan}</td><td class="num"${x.macet?' style="color:var(--red);font-weight:700"':''}>${x.macet||'—'}</td><td class="num">${fmtRp(x.nilai)}</td></tr>`).join('')}
+    </tbody></table></div>`:''}
+    <div class="note"><b>Masuk/Selesai/Batal</b> dihitung untuk ${lapMonth}. <b>Berjalan</b>, <b>Macet</b> dan tabel tahap adalah posisi hari ini (${esc(b.today||'')}). Nilai dalam Rupiah sesuai kolom Nilai order di spreadsheet.</div>`;
+}
+
 function renderBrandLaporan(){
   const box=$('pane-laporan'), R=lapAssemble(), N=lapNotesBrand||{};
   const opt=AG_MON.map(m=>`<option ${m===lapMonth?'selected':''}>${m}</option>`).join('');
@@ -2456,6 +2508,8 @@ function renderBrandLaporan(){
     </div>
     ${lapInqTable(R.inqPipeline,'Tidak ada pipeline yang berjalan.')}
 
+    ${lapSalesHtml(lapSales)}
+
     ${insightHtml(lapInsightData(R))}
 
     <div class="section-title">📝 Analisa Kualitatif <span class="muted" style="font-size:12px;font-weight:400">(diisi brand)</span></div>
@@ -2495,6 +2549,14 @@ function exportBrandLaporanExcel(){
     {Bagian:'Inquiry Deal',Nilai:R.inqW.length},{Bagian:'Inquiry Cancel',Nilai:R.inqL.length},
     {Bagian:'Wins',Nilai:$('lWins').value},{Bagian:'Losses',Nilai:$('lLosses').value},{Bagian:'Opportunity',Nilai:$('lOpp').value},{Bagian:'Calon Problem',Nilai:$('lProb').value},
   ]),'Laporan');
+  const sb=lapSales&&lapSales.success&&(lapSales.bisnis||[])[0];
+  if(sb&&sb.ok){
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
+      {Bagian:'Masuk '+lapMonth,Nilai:sb.bulan.masuk},{Bagian:'Selesai '+lapMonth,Nilai:sb.bulan.selesai},{Bagian:'Nilai selesai '+lapMonth,Nilai:sb.bulan.nilaiSelesai},
+      {Bagian:'Batal '+lapMonth,Nilai:sb.bulan.batal},{Bagian:'Berjalan (hari ini)',Nilai:sb.berjalan},{Bagian:'Nilai berjalan',Nilai:sb.nilaiBerjalan},
+      {Bagian:'Macet',Nilai:sb.macet},{Bagian:'Perlu dihubungi',Nilai:sb.hubungiHariIni},
+    ].concat((sb.perTahap||[]).filter(x=>x.jumlah).map(x=>({Bagian:'Tahap: '+x.tahap,Nilai:x.jumlah,'Nilai (Rp)':x.nilai,Macet:x.macet})))),'Sales Pipeline');
+  }
   XLSX.writeFile(wb,`Laporan_${auth.brand}_${lapMonth}_${R.yr}.xlsx`);
 }
 function printBrandLaporan(){
