@@ -916,6 +916,23 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':
    ringkasnya ikut di Laporan (lewat hub: action=getSalesPipeline). */
 const SALES_APP = 'https://sales-pipeline.nrntimotius.workers.dev/';
 const SALES_BIZ = { 'Rove Gifts':'rove', 'Radja Leather':'radja' };
+// Ringkasan Sales Pipeline brand yang login: {ok,...} dari app, {ok:false,error} kalau gagal, null kalau brand tidak memakai app.
+function salesBrand(){
+  if(!SALES_BIZ[auth.brand]) return null;
+  if(!lapSales) return { ok:false, error:'Belum dimuat.' };
+  if(!lapSales.success) return { ok:false, error:lapSales.error||'Gagal memuat.' };
+  return (lapSales.bisnis||[])[0] || { ok:false, error:'Brand ini belum ada di Sales Pipeline.' };
+}
+// Angka inquiry untuk catatan & Excel: dari Sales Pipeline (Rove/Radja) atau daftar inquiry hub (brand lain).
+function lapInqKpi(R){
+  if(SALES_BIZ[auth.brand]){
+    const b=salesBrand(), B=(b&&b.ok&&b.bulan)||null;
+    return B ? { src:'Sales Pipeline', masuk:B.masuk, deal:B.deal, dealLbl:'sampai '+b.dealDari, nilaiDeal:B.nilaiDeal, cancel:B.batalKohort, pipeN:b.berjalan, pipeRp:b.nilaiBerjalan }
+             : { src:'Sales Pipeline', masuk:'—', deal:'—', dealLbl:'', nilaiDeal:0, cancel:'—', pipeN:'—', pipeRp:0 };
+  }
+  return { src:'Inquiry', masuk:R.inqMonth.length, deal:R.inqW.length, dealLbl:'', nilaiDeal:R.sumK(R.inqW,'nominal'), cancel:R.inqL.length,
+           pipeN:R.inqPipeline.length, pipeRp:R.sumK(R.inqPipeline,'nominal') };
+}
 function setSalesLink(brand){
   const a=$('salesLink'); if(!a) return;
   const k=SALES_BIZ[brand];
@@ -1614,6 +1631,12 @@ function buildInsight(D){
       put(so.storyER>=INS.erGood?S:W,'Sosmed',`Story ER ${so.storyER.toFixed(2)}%${so.storyER<INS.erGood?` — di bawah target ${INS.erGood}%`:' — story cukup diminati'}.`);
   }
 
+  /* ═══ SALES PIPELINE ═══
+     Rove Gifts & Radja Leather mencatat inquiry di app Sales Pipeline, bukan di
+     daftar inquiry hub. Untuk brand itu bagian Inquiry diganti angka ringkas dari
+     app tsb (D.sales); daftar inquiry hub tidak dinilai sama sekali. */
+  if(D.pakaiSales){ insSales(D, put, S, W, A); return { sudah:S, perhatian:W, aksi:A }; }
+
   /* ═══ INQUIRY ═══ */
   const mo = D.inqMonth, pipe = D.inqPipeline;
   const dealMo = D.inqDealMo, cancelMo = D.inqCancelMo;
@@ -1673,6 +1696,56 @@ function buildInsight(D){
   }
 
   return { sudah:S, perhatian:W, aksi:A };
+}
+
+// Analisa inquiry untuk brand yang memakai Sales Pipeline. D.sales = satu brand dari
+// getSalesPipeline (null/ok:false kalau gagal dimuat → dinilai "belum bisa", bukan nol).
+// "Deal" = inquiry yang masuk bulan itu dan sekarang sudah sampai tahap D.sales.dealDari
+// (Rove: DP, Radja: PO) atau sesudahnya — sepadan dengan status Deal di inquiry lama.
+// Blok identik di nrn-dashboard & nrn-inquiry-form — ubah di dua-duanya.
+function insSales(D, put, S, W, A){
+  const b = D.sales, m = insEsc(D.month);
+  if(!b || !b.ok){
+    put(W,'Sales',`Ringkasan Sales Pipeline belum bisa dimuat${b&&b.error?' ('+insEsc(b.error)+')':''} — inquiry &amp; pipeline bulan ini tidak dinilai.`);
+    return;
+  }
+  const B = b.bulan||{}, dl = insEsc(b.dealDari||'Deal');
+  if(!B.masuk && !b.berjalan){
+    put(A,'Sales',`Tidak ada inquiry masuk di ${m} dan tidak ada order berjalan di Sales Pipeline — tidak ada yang bisa di-follow up.`);
+    return;
+  }
+  if(B.masuk){
+    const conv = insPct(B.deal, B.masuk);
+    if(conv >= INS.convGood)     put(S,'Sales',`${B.masuk} inquiry masuk ${m}, ${B.deal} sudah sampai ${dl} (${insR(conv)}%) senilai ${fmtRp(B.nilaiDeal)} — konversi di atas target ${INS.convGood}%.`);
+    else if(conv < INS.convLow)  put(A,'Sales',`${B.masuk} inquiry masuk ${m} tapi <b>baru ${B.deal} yang sampai ${dl} (${insR(conv)}%)</b> — mayoritas belum closing. Cek kualitas lead &amp; cara follow up.`);
+    else                         put(W,'Sales',`${B.masuk} inquiry masuk ${m}, ${B.deal} sudah sampai ${dl} (${insR(conv)}%) senilai ${fmtRp(B.nilaiDeal)} — masih di bawah target ${INS.convGood}%.`);
+  } else {
+    put(W,'Sales',`Tidak ada inquiry baru masuk di ${m} — pipeline tidak bertambah bulan ini.`);
+  }
+  if(b.berjalan){
+    put(S,'Sales',`${b.berjalan} order masih berjalan senilai ${fmtRp(b.nilaiBerjalan)} — ini yang perlu dikejar.`);
+    if(b.macet){
+      const t=(b.perTahap||[]).filter(x=>x.macet).map(x=>`${insEsc(x.tahap)} (${x.macet})`).join(' · ');
+      put(A,'Sales',`<b>${b.macet} order macet</b> melewati batas hari tahapnya: ${t}. Buka Sales Pipeline › Perlu tindakan untuk melihat ordernya.`);
+    } else {
+      put(S,'Sales',`Tidak ada order yang macet — semua masih bergerak dalam batas hari tahapnya.`);
+    }
+  } else if(B.masuk){
+    put(W,'Sales',`Tidak ada order yang berjalan — tidak ada potensi closing tersisa.`);
+  }
+  if(B.selesai) put(S,'Sales',`${B.selesai} order selesai di ${m} senilai ${fmtRp(B.nilaiSelesai)}.`);
+  // Jadwal kontak = posisi hari ini; hanya relevan untuk laporan bulan berjalan.
+  if(b.hubungiHariIni && String(b.today||'').slice(0,7)===B.bulan)
+    put(W,'Sales',`${b.hubungiHariIni} klien dijadwalkan dihubungi sampai hari ini — cek tab Perlu tindakan di Sales Pipeline.`);
+  if(B.batalKohort){
+    const cr = insPct(B.batalKohort, Math.max(B.masuk,1));
+    const top = (B.alasanBatal||[]).slice().sort((x,y)=>y.jumlah-x.jumlah).slice(0,3)
+                  .map(x=>`${insEsc(x.alasan)}${x.jumlah>1?` (${x.jumlah}×)`:''}`).join(' · ');
+    if(B.masuk && cr > INS.cancelHigh)
+      put(W,'Sales',`<b>${B.batalKohort} dari ${B.masuk} inquiry ${m} batal (${insR(cr)}%)</b>. Alasan terbanyak: ${top}. Kalau alasannya berulang, itu masalah yang bisa diperbaiki.`);
+    else
+      put(W,'Sales',`${B.batalKohort} inquiry ${m} batal. Alasan: ${top}.`);
+  }
 }
 
 // Renderer generik kotak insight — dipakai insight per-brand & lintas brand (dashboard).
@@ -2330,6 +2403,9 @@ function lapInsightData(R){
     inqMonth: R.inqMonth, inqPipeline: R.inqPipeline,
     inqDealMo: R.inqW, inqCancelMo: R.inqL, inqTestN: R.inqTestN,
     inqQuo: R.inqQ, inqSamp: R.inqS,
+    // Rove/Radja: inquiry dari Sales Pipeline (lihat insSales); data uji hub tidak relevan.
+    pakaiSales: !!SALES_BIZ[auth.brand], sales: salesBrand(),
+    ...(SALES_BIZ[auth.brand] ? { inqTestN: 0 } : {}),
   };
 }
 
@@ -2418,7 +2494,7 @@ function lapInqTable(list, kosong){
 
 function lapSalesHtml(S){
   if(!S) return '';   // brand ini tidak memakai Sales Pipeline
-  const head=`<div class="section-title">💼 Sales Pipeline <span class="muted" style="font-size:12px;font-weight:400">(dari app Sales Pipeline · <a href="${esc(SALES_APP+'?biz='+(SALES_BIZ[auth.brand]||''))}" target="_blank" rel="noopener">buka ↗</a>)</span></div>`;
+  const head=`<div class="section-title">💼 Sales Pipeline — Inquiry &amp; Order <span class="muted" style="font-size:12px;font-weight:400">(dari app Sales Pipeline · <a href="${esc(SALES_APP+'?biz='+(SALES_BIZ[auth.brand]||''))}" target="_blank" rel="noopener">buka ↗</a>)</span></div>`;
   if(!S.success) return head+`<div class="note">${esc(S.error||'Ringkasan belum bisa dimuat.')}</div>`;
   const b=(S.bisnis||[])[0];
   if(!b) return '';
@@ -2426,9 +2502,10 @@ function lapSalesHtml(S){
   const B=b.bulan||{}, tahap=(b.perTahap||[]).filter(x=>x.jumlah), pic=(b.perPic||[]).slice().sort((x,y)=>y.nilai-x.nilai);
   return head+`
     <div class="kpis">
-      <div class="kpi"><h3>Masuk ${lapMonth}</h3><div class="v num">${B.masuk||0}</div></div>
+      <div class="kpi"><h3>📋 Inquiry masuk ${lapMonth}</h3><div class="v num">${B.masuk||0}</div></div>
+      <div class="kpi deal"><h3>🤝 Jadi deal</h3><div class="v num">${B.deal||0}</div><div class="lap-sub">sampai ${esc(b.dealDari)} · ${B.masuk?Math.round(B.deal/B.masuk*100):0}% · ${fmtRp(B.nilaiDeal)}</div></div>
+      <div class="kpi cancel"><h3>❌ Batal</h3><div class="v num">${B.batalKohort||0}</div><div class="lap-sub">dari inquiry ${lapMonth}</div></div>
       <div class="kpi deal"><h3>✅ Selesai ${lapMonth}</h3><div class="v num">${B.selesai||0}</div><div class="lap-sub">${fmtRp(B.nilaiSelesai)}</div></div>
-      <div class="kpi cancel"><h3>❌ Batal ${lapMonth}</h3><div class="v num">${B.batal||0}</div></div>
       <div class="kpi wait"><h3>🔄 Berjalan (hari ini)</h3><div class="v num">${b.berjalan}</div><div class="lap-sub">${fmtRp(b.nilaiBerjalan)}</div></div>
       <div class="kpi cancel"><h3>⏳ Macet</h3><div class="v num">${b.macet}</div><div class="lap-sub">lewat batas hari tahapnya</div></div>
       <div class="kpi sampling"><h3>📞 Perlu dihubungi</h3><div class="v num">${b.hubungiHariIni}</div><div class="lap-sub">jadwal kontak sampai hari ini</div></div>
@@ -2439,7 +2516,7 @@ function lapSalesHtml(S){
     ${pic.length?`<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>PIC</th><th>Order berjalan</th><th>Macet</th><th>Nilai berjalan</th></tr></thead><tbody>
       ${pic.map(x=>`<tr><td>${esc(x.pic)}</td><td class="num">${x.berjalan}</td><td class="num"${x.macet?' style="color:var(--red);font-weight:700"':''}>${x.macet||'—'}</td><td class="num">${fmtRp(x.nilai)}</td></tr>`).join('')}
     </tbody></table></div>`:''}
-    <div class="note"><b>Masuk/Selesai/Batal</b> dihitung untuk ${lapMonth}. <b>Berjalan</b>, <b>Macet</b> dan tabel tahap adalah posisi hari ini (${esc(b.today||'')}). Nilai dalam Rupiah sesuai kolom Nilai order di spreadsheet.</div>`;
+    <div class="note"><b>Inquiry masuk</b>, <b>Jadi deal</b> dan <b>Batal</b> dihitung dari inquiry yang masuk di ${lapMonth}; jadi deal = sudah sampai tahap ${esc(b.dealDari)} atau sesudahnya. <b>Selesai</b> = order yang ditutup Selesai di ${lapMonth}. <b>Berjalan</b>, <b>Macet</b> dan tabel tahap = posisi hari ini (${esc(b.today||'')}). Sumber: spreadsheet Pipeline &amp; CRM ${esc(auth.brand)}; daftar inquiry hub tidak dipakai untuk brand ini.</div>`;
 }
 
 function renderBrandLaporan(){
@@ -2450,6 +2527,7 @@ function renderBrandLaporan(){
   const ta=(id,label,val,hint)=>`<div style="margin-bottom:12px"><label style="font-size:12px;font-weight:700;color:var(--text2);display:block;margin-bottom:3px">${label}</label>
     <div class="note" style="margin:0 0 4px">${hint}</div>
     <textarea id="${id}" rows="3" style="width:100%;font-family:inherit;font-size:13px;padding:9px 11px;border:1.5px solid var(--cream2);border-radius:9px;background:var(--cream);color:var(--text);outline:none;resize:vertical">${esc(val||'')}</textarea></div>`;
+  const K=lapInqKpi(R);
   box.innerHTML=`
     <div class="toolbar"><span class="lbl">Bulan</span><select id="lapMonthSel">${opt}</select>
       <span style="flex:1"></span>
@@ -2491,6 +2569,7 @@ function renderBrandLaporan(){
     </div>
     ${lapAgendaTable(R)}
 
+    ${SALES_BIZ[auth.brand] ? lapSalesHtml(lapSales) : `
     <div class="section-title">📋 Inquiry Masuk ${lapMonth}</div>
     <div class="kpis">
       <div class="kpi"><h3>Masuk bulan ini</h3><div class="v num">${R.inqMonth.length}</div></div>
@@ -2506,17 +2585,15 @@ function renderBrandLaporan(){
       <div class="kpi sampling"><h3>🔬 On going sampling</h3><div class="v num">${R.inqS.length}</div><div class="lap-sub">${fmtRp(R.sumK(R.inqS,'nominal'))}</div></div>
       <div class="kpi"><h3>Total potensi</h3><div class="v num" style="font-size:19px">${fmtRp(R.sumK(R.inqPipeline,'nominal'))}</div></div>
     </div>
-    ${lapInqTable(R.inqPipeline,'Tidak ada pipeline yang berjalan.')}
-
-    ${lapSalesHtml(lapSales)}
+    ${lapInqTable(R.inqPipeline,'Tidak ada pipeline yang berjalan.')}`}
 
     ${insightHtml(lapInsightData(R))}
 
     <div class="section-title">📝 Analisa Kualitatif <span class="muted" style="font-size:12px;font-weight:400">(diisi brand)</span></div>
     <div class="card">
-      ${ta('lWins','🏆 Wins bulan lalu',N.wins,`Data: Reach ${lapMonth} ${fmtNum(R.so.reach)} vs ${R.prevM} ${fmtNum(R.sp.reach)}; Deal ${R.inqW.length}.`)}
-      ${ta('lLosses','⚠️ Losses / kendala',N.losses,`Data: Cancel ${R.inqL.length}; Agenda belum Done ${R.ag.length-R.agDone}.`)}
-      ${ta('lOpp','💡 Opportunity (inquiry/non)',N.opportunity,`Data: ${R.inqPipeline.length} inquiry masih berjalan (potensi closing) senilai ${fmtRp(R.sumK(R.inqPipeline,'nominal'))}.`)}
+      ${ta('lWins','🏆 Wins bulan lalu',N.wins,`Data: Reach ${lapMonth} ${fmtNum(R.so.reach)} vs ${R.prevM} ${fmtNum(R.sp.reach)}; Deal ${K.deal}${K.dealLbl?' ('+esc(K.dealLbl)+')':''}.`)}
+      ${ta('lLosses','⚠️ Losses / kendala',N.losses,`Data: ${K.src==='Inquiry'?'Cancel':'Batal'} ${K.cancel}; Agenda belum Done ${R.ag.length-R.agDone}.`)}
+      ${ta('lOpp','💡 Opportunity (inquiry/non)',N.opportunity,`Data: ${K.pipeN} ${K.src==='Inquiry'?'inquiry':'order'} masih berjalan (potensi closing) senilai ${fmtRp(K.pipeRp)}.`)}
       ${ta('lProb','🔮 Calon problem bulan depan',N.problem,`Data: Proyeksi ${R.nextM} ${fmtRp(R.bNext.proj)}.`)}
       <button id="lapSave" class="btn btn-gold">💾 Simpan Laporan</button>
     </div>
@@ -2545,15 +2622,19 @@ function exportBrandLaporanExcel(){
     {Bagian:'Budget',Nilai:R.bCur.est},{Bagian:'Proyeksi',Nilai:R.bCur.proj},{Bagian:'Aktual',Nilai:R.bCur.act},
     {Bagian:'Reach '+lapMonth,Nilai:R.so.reach},{Bagian:'Reach '+R.prevM,Nilai:R.sp.reach},{Bagian:'Avg ER '+lapMonth,Nilai:R.so.er.toFixed(2)+'%'},
     {Bagian:'Agenda Total',Nilai:R.ag.length},{Bagian:'Agenda Done',Nilai:R.agDone},
-    {Bagian:'Inquiry Berjalan (Quotation)',Nilai:R.inqQ.length-R.inqS.length},{Bagian:'Inquiry On going sampling',Nilai:R.inqS.length},
-    {Bagian:'Inquiry Deal',Nilai:R.inqW.length},{Bagian:'Inquiry Cancel',Nilai:R.inqL.length},
+    ...(SALES_BIZ[auth.brand] ? (K=>[
+      {Bagian:'Inquiry masuk (Sales Pipeline)',Nilai:K.masuk},{Bagian:'Jadi deal'+(K.dealLbl?' ('+K.dealLbl+')':''),Nilai:K.deal},
+      {Bagian:'Batal',Nilai:K.cancel},{Bagian:'Order berjalan',Nilai:K.pipeN},{Bagian:'Nilai berjalan',Nilai:K.pipeRp}])(lapInqKpi(R)) : [
+      {Bagian:'Inquiry Berjalan (Quotation)',Nilai:R.inqQ.length-R.inqS.length},{Bagian:'Inquiry On going sampling',Nilai:R.inqS.length},
+      {Bagian:'Inquiry Deal',Nilai:R.inqW.length},{Bagian:'Inquiry Cancel',Nilai:R.inqL.length}]),
     {Bagian:'Wins',Nilai:$('lWins').value},{Bagian:'Losses',Nilai:$('lLosses').value},{Bagian:'Opportunity',Nilai:$('lOpp').value},{Bagian:'Calon Problem',Nilai:$('lProb').value},
   ]),'Laporan');
   const sb=lapSales&&lapSales.success&&(lapSales.bisnis||[])[0];
   if(sb&&sb.ok){
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
-      {Bagian:'Masuk '+lapMonth,Nilai:sb.bulan.masuk},{Bagian:'Selesai '+lapMonth,Nilai:sb.bulan.selesai},{Bagian:'Nilai selesai '+lapMonth,Nilai:sb.bulan.nilaiSelesai},
-      {Bagian:'Batal '+lapMonth,Nilai:sb.bulan.batal},{Bagian:'Berjalan (hari ini)',Nilai:sb.berjalan},{Bagian:'Nilai berjalan',Nilai:sb.nilaiBerjalan},
+      {Bagian:'Inquiry masuk '+lapMonth,Nilai:sb.bulan.masuk},{Bagian:'Jadi deal (sampai '+sb.dealDari+')',Nilai:sb.bulan.deal},{Bagian:'Nilai deal',Nilai:sb.bulan.nilaiDeal},
+      {Bagian:'Batal (dari inquiry '+lapMonth+')',Nilai:sb.bulan.batalKohort},
+      {Bagian:'Selesai '+lapMonth,Nilai:sb.bulan.selesai},{Bagian:'Nilai selesai '+lapMonth,Nilai:sb.bulan.nilaiSelesai},{Bagian:'Berjalan (hari ini)',Nilai:sb.berjalan},{Bagian:'Nilai berjalan',Nilai:sb.nilaiBerjalan},
       {Bagian:'Macet',Nilai:sb.macet},{Bagian:'Perlu dihubungi',Nilai:sb.hubungiHariIni},
     ].concat((sb.perTahap||[]).filter(x=>x.jumlah).map(x=>({Bagian:'Tahap: '+x.tahap,Nilai:x.jumlah,'Nilai (Rp)':x.nilai,Macet:x.macet})))),'Sales Pipeline');
   }
